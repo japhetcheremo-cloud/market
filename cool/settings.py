@@ -26,6 +26,8 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
     ".vercel.app",
+    "*.vercel.app",
+    "*",
 ]
 
 
@@ -129,10 +131,23 @@ if DATABASE_URL:
         )
     }
 else:
+    db_path = BASE_DIR / "db.sqlite3"
+    # When deployed on Vercel serverless, copy sqlite to /tmp to make it writable
+    if os.environ.get("VERCEL"):
+        import shutil
+        tmp_db = Path("/tmp") / "db.sqlite3"
+        if not tmp_db.exists() and db_path.exists():
+            try:
+                shutil.copy2(db_path, tmp_db)
+            except Exception:
+                pass
+        if tmp_db.exists():
+            db_path = tmp_db
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": db_path,
         }
     }
 
@@ -183,7 +198,7 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
 
 # --------------------------------------------------
