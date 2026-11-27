@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Frequently Asked Questions | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>FAQs</span>
+    </div>
+
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 40px 30px; max-width: 850px; margin: 0 auto; box-shadow: var(--shadow-sm);">
+        <h1 style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--cps-black); margin-bottom: 24px; text-align: center;">
+            Frequently Asked Questions (FAQ)
+        </h1>
+
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px;">
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--cps-black); margin-bottom: 8px;">
+                    1. How do I pay with Safaricom M-Pesa?
+                </h3>
+                <p style="font-size: 0.9rem; color: #475569; line-height: 1.6;">
+                    On the checkout page, select "Safaricom M-Pesa" and enter your Safaricom mobile number. Once you click "Confirm & Place Order", an instant STK push prompt will display on your mobile phone screen requesting your M-Pesa PIN. Enter your PIN to approve the transaction.
+                </p>
+            </div>
+
+            <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px;">
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--cps-black); margin-bottom: 8px;">
+                    2. How long does delivery take?
+                </h3>
+                <p style="font-size: 0.9rem; color: #475569; line-height: 1.6;">
+                    Orders within Nairobi CBD and surrounding estates (Westlands, Kilimani, Kasarani, Eastlands, etc.) are delivered on the same day or within 24 hours. Regional countrywide orders (Mombasa, Kisumu, Nakuru, Eldoret) take 24–48 hours via vetted courier and parcel coaches.
+                </p>
+            </div>
+
+            <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px;">
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--cps-black); margin-bottom: 8px;">
+                    3. Are your cereals and rice genuine grade 1?
+                </h3>
+                <p style="font-size: 0.9rem; color: #475569; line-height: 1.6;">
+                    Yes! All our grains (Mwea Pishori, aromatic Basmati, Yellow beans, Maize, Kamande, Makueni Ndengu) are clean, stone-free, thoroughly dried, and packed in hygienic moisture-resistant bags.
+                </p>
+            </div>
+
+            <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px;">
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--cps-black); margin-bottom: 8px;">
+                    4. Can I return a product if it does not fit or is damaged?
+                </h3>
+                <p style="font-size: 0.9rem; color: #475569; line-height: 1.6;">
+                    Yes. We provide a 7-day hassle-free return window for electronics, clothing, and footwear in their original packaging. Please see our Return Policy page for step-by-step instructions.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

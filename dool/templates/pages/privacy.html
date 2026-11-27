@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Privacy Policy | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>Privacy Policy</span>
+    </div>
+
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 40px 30px; max-width: 850px; margin: 0 auto; box-shadow: var(--shadow-sm); line-height: 1.8; color: var(--cps-slate-700);">
+        <h1 style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--cps-black); margin-bottom: 20px;">
+            Privacy Policy
+        </h1>
+
+        <p>At <strong>CHEREMO PROMISED SHOP</strong>, protecting your personal data and privacy is our top priority. We comply with Kenyan Data Protection laws.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">1. Information We Collect</h3>
+        <p>We collect your name, phone number, delivery address, and email address solely for fulfilling your orders, coordinating parcel dispatch with delivery couriers, and sending M-Pesa payment confirmations.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">2. Payment Security</h3>
+        <p>We do NOT store your M-Pesa PIN, credit card numbers, or banking credentials. All payments are securely processed by Safaricom Daraja API and licensed payment aggregators.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">3. Data Protection</h3>
+        <p>We never sell or rent your personal contact information to third-party advertisers. Your information is strictly used for order fulfillment and customer service communication.</p>
+    </div>
+
+</div>
+{% endblock %}

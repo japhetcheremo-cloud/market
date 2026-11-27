@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Terms & Conditions | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>Terms & Conditions</span>
+    </div>
+
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 40px 30px; max-width: 850px; margin: 0 auto; box-shadow: var(--shadow-sm); line-height: 1.8; color: var(--cps-slate-700);">
+        <h1 style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--cps-black); margin-bottom: 20px;">
+            Terms and Conditions
+        </h1>
+
+        <p><strong>Last Updated: November 2026</strong></p>
+        <p>Welcome to Cheremo Promised Shop. By using our website and placing orders, you agree to comply with and be bound by the following terms and conditions.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">1. Product Pricing & Availability</h3>
+        <p>All prices are listed in Kenyan Shillings (KES) and are inclusive of applicable taxes. We reserve the right to modify prices and availability without prior notice. In the rare event of a pricing error, we will notify you before dispatch.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">2. Order Placement & Acceptance</h3>
+        <p>When you place an order, you will receive an order confirmation via our web interface, SMS, or WhatsApp. Order acceptance occurs once payment is confirmed or when your dispatch is scheduled.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">3. Safaricom M-Pesa & Payment Terms</h3>
+        <p>All M-Pesa transactions must be authenticated through our official STK Push or registered business shortcode. We do not accept unverified third-party mobile transfers.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">4. Delivery & Risk of Loss</h3>
+        <p>Items will be dispatched to the delivery address provided during checkout. Risk of loss transfers to the customer once the order is received and signed for at the designated drop-off station or doorstep.</p>
+    </div>
+
+</div>
+{% endblock %}

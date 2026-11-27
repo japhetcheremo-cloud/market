@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — Cheremo Promised Shop Kenya{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 14px; padding-bottom: 50px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'catalog' %}">Products</a>
+        {% if product.category_ref %}
+            <span>/</span>
+            <a href="{% url 'category_detail' product.category_ref.slug %}">{{ product.category_ref.name }}</a>
+        {% endif %}
+        <span>/</span>
+        <span>{{ product.name }}</span>
+    </div>
+
+    <!-- Main Product Detail Card -->
+    <div class="cps-detail-grid">
+        
+        <!-- Column 1: Image Gallery -->
+        <div class="cps-detail-gallery">
+            <div class="cps-main-gallery-img">
+                {% if product.image %}
+                    <img id="cps-main-img" src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div style="color: #94a3b8;">No Image Available</div>
+                {% endif %}
+            </div>
+
+            <!-- Thumbnails -->
+            <div class="cps-gallery-thumbs">
+                {% if product.image %}
+                    <div class="cps-thumb-item active" data-src="{{ product.image.url }}">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }} Main">
+                    </div>
+                {% endif %}
+                {% for img in gallery_images %}
+                    <div class="cps-thumb-item" data-src="{{ img.image.url }}">
+                        <img src="{{ img.image.url }}" alt="{{ product.name }} Gallery">
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Compare & Wishlist secondary actions -->
+            <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <a href="{% url 'toggle_wishlist' product.id %}" class="cps-btn-primary" style="flex: 1; background: white; color: var(--cps-black); border: 1px solid var(--cps-gray-300); box-shadow: none; justify-content: center; font-size: 0.85rem;">
+                    {% if in_wishlist %}❤️ Saved to Wishlist{% else %}🤍 Add to Wishlist{% endif %}
+                </a>
+                <a href="{% url 'toggle_compare' product.id %}" class="cps-btn-primary" style="flex: 1; background: white; color: var(--cps-black); border: 1px solid var(--cps-gray-300); box-shadow: none; justify-content: center; font-size: 0.85rem;">
+                    ⚖️ Compare Item
+                </a>
+            </div>
+        </div>
+
+        <!-- Column 2: Product Info & Actions -->
+        <div class="cps-detail-info">
+            
+            <div style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+                {% if product.brand %}
+                    <span class="cps-badge cps-badge-gold">Brand: {{ product.brand.name }}</span>
+                {% endif %}
+                {% if product.is_bestseller %}
+                    <span class="cps-badge cps-badge-red">🔥 Best Seller</span>
+                {% endif %}
+                {% if product.in_stock %}
+                    <span class="cps-badge cps-badge-green">In Stock ({{ product.stock }})</span>
+                {% else %}
+                    <span class="cps-badge cps-badge-red">Out of Stock</span>
+                {% endif %}
+            </div>
+
+            <h1>{{ product.name }}</h1>
+
+            <div class="cps-detail-meta">
+                <div>⭐⭐⭐⭐⭐ <strong>{{ product.rating_average }}</strong> ({{ product.rating_count }} reviews)</div>
+                <div>SKU: {{ product.sku|default:product.id }}</div>
+                <div>Category: <a href="{% url 'catalog' %}?category={{ product.category_ref.slug }}" style="color: var(--cps-red); font-weight: 600;">{{ product.display_category }}</a></div>
+            </div>
+
+            <!-- Price Box -->
+            <div class="cps-detail-price-box">
+                <div class="cps-detail-price-row">
+                    <span class="cps-detail-price-large">KSh {{ product.price }}</span>
+                    {% if product.original_price %}
+                        <span class="cps-detail-price-strike">KSh {{ product.original_price }}</span>
+                        <span class="cps-badge cps-badge-red" style="font-size: 0.82rem;">Save {{ product.discount_percentage }}%</span>
+                    {% endif %}
+                </div>
+                <div style="font-size: 0.82rem; color: #16a34a; font-weight: 600; margin-top: 4px;">
+                    ✓ Price inclusive of all Kenyan value taxes
+                </div>
+            </div>
+
+            <form action="{% url 'add_to_cart' product.id %}" method="POST" id="product-order-form">
+                {% csrf_token %}
+                <input type="hidden" name="color" id="selected-color" value="{{ colors.0 }}">
+                <input type="hidden" name="size" id="selected-size" value="{{ sizes.0 }}">
+
+                <!-- Color selector if available -->
+                {% if colors %}
+                    <div class="cps-option-group">
+                        <label class="cps-option-label">Available Colors:</label>
+                        <div class="cps-pill-selector">
+                            {% for c in colors %}
+                                <div class="cps-pill-opt cps-color-pill {% if forloop.first %}selected{% endif %}" data-value="{{ c }}">
+                                    {{ c }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Size selector if available -->
+                {% if sizes %}
+                    <div class="cps-option-group">
+                        <label class="cps-option-label">Available Sizes / Volumes:</label>
+                        <div class="cps-pill-selector">
+                            {% for s in sizes %}
+                                <div class="cps-pill-opt cps-size-pill {% if forloop.first %}selected{% endif %}" data-value="{{ s }}">
+                                    {{ s }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Quantity selector -->
+                <div class="cps-option-group">
+                    <label class="cps-option-label">Quantity:</label>
+                    <div class="cps-qty-selector">
+                        <button type="button" class="cps-qty-btn" id="qty-minus">−</button>
+                        <input type="number" name="quantity" id="qty-input" value="1" min="1" max="{{ product.stock }}" class="cps-qty-input">
+                        <button type="button" class="cps-qty-btn" id="qty-plus">+</button>
+                    </div>
+                </div>
+
+                <!-- CTAs -->
+                <div class="cps-detail-actions">
+                    <button type="submit" name="action" value="buy_now" class="cps-btn-buy-now">
+                        ⚡ Buy Now
+                    </button>
+                    <button type="submit" name="action" value="add_cart" class="cps-btn-add-main">
+                        🛒 Add to Cart
+                    </button>
+                </div>
+            </form>
+
+            <!-- WhatsApp Direct Order Option -->
+            <a href="{{ wa_link }}" target="_blank" rel="noopener noreferrer" class="cps-btn-whatsapp-direct">
+                <span>💬 Order or Inquire via WhatsApp</span>
+            </a>
+
+        </div>
+
+        <!-- Column 3: Trust, Delivery & Buyer Protection -->
+        <div class="cps-detail-trust-sidebar">
+            <h4 style="font-family: var(--font-heading); font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+                DELIVERY & RETURNS
+            </h4>
+
+            <div class="cps-trust-box-item">
+                <div class="cps-trust-box-icon">🚚</div>
+                <div class="cps-trust-box-text">
+                    <h5>Fast Nairobi & Regional Delivery</h5>
+                    <p>Same-day dispatch in Nairobi CBD. 24-48 hours delivery countrywide.</p>
+                </div>
+            </div>
+
+            <div class="cps-trust-box-item">
+                <div class="cps-trust-box-icon">💳</div>
+                <div class="cps-trust-box-text">
+                    <h5>Lipa na M-Pesa</h5>
+                    <p>Pay safely via Safaricom STK Push on checkout. Instant receipt.</p>
+                </div>
+            </div>
+
+            <div class="cps-trust-box-item">
+                <div class="cps-trust-box-icon">🛡️</div>
+                <div class="cps-trust-box-text">
+                    <h5>7-Day Return Guarantee</h5>
+                    <p>{{ product.return_policy }} for defective or mismatched orders.</p>
+                </div>
+            </div>
+
+            <div class="cps-trust-box-item">
+                <div class="cps-trust-box-icon">📜</div>
+                <div class="cps-trust-box-text">
+                    <h5>Warranty</h5>
+                    <p>{{ product.warranty_info }}. Genuine tested product guarantee.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Product Tabs (Description / Specifications / Customer Reviews) -->
+    <div class="cps-detail-tabs-section">
+        <div class="cps-tabs-nav">
+            <button type="button" class="cps-tab-btn active" data-tab="desc">Product Description</button>
+            <button type="button" class="cps-tab-btn" data-tab="specs">Specifications</button>
+            <button type="button" class="cps-tab-btn" data-tab="reviews">Customer Reviews ({{ reviews.count }})</button>
+        </div>
+
+        <!-- Tab 1: Description -->
+        <div class="cps-tab-pane active" id="tab-desc">
+            <div style="font-size: 0.95rem; line-height: 1.8; color: var(--cps-slate-700); white-space: pre-line;">
+                {{ product.description }}
+            </div>
+        </div>
+
+        <!-- Tab 2: Specifications -->
+        <div class="cps-tab-pane" id="tab-specs">
+            {% if specs_list %}
+                <table class="cps-specs-table">
+                    <tbody>
+                        {% for spec in specs_list %}
+                            <tr>
+                                <td>{{ spec.key|default:"Feature" }}</td>
+                                <td>{{ spec.value }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: #64748b;">Genuine quality standards certified by Cheremo Promised Shop.</p>
+            {% endif %}
+        </div>
+
+        <!-- Tab 3: Customer Reviews -->
+        <div class="cps-tab-pane" id="tab-reviews">
+            <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
+                
+                <!-- Review List -->
+                <div>
+                    <h3 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 16px;">
+                        Customer Ratings ({{ product.rating_average }} out of 5)
+                    </h3>
+
+                    {% for r in reviews %}
+                        <div style="padding: 14px 0; border-bottom: 1px solid #f1f5f9;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <strong>{{ r.user.first_name|default:r.user.username }}</strong>
+                                <span style="font-size: 0.78rem; color: #94a3b8;">{{ r.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            <div style="color: var(--cps-gold); font-size: 0.85rem; margin-bottom: 4px;">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= r.rating %}⭐{% endif %}
+                                {% endfor %}
+                                {% if r.is_verified_purchase %}
+                                    <span class="cps-badge cps-badge-green" style="font-size: 0.68rem; margin-left: 6px;">Verified Purchase</span>
+                                {% endif %}
+                            </div>
+                            {% if r.headline %}
+                                <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 4px;">{{ r.headline }}</div>
+                            {% endif %}
+                            <p style="font-size: 0.88rem; color: #475569;">{{ r.comment }}</p>
+                        </div>
+                    {% empty %}
+                        <p style="color: #64748b; padding: 10px 0;">No reviews yet. Be the first customer to share your experience!</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Add Review Form -->
+                {% if user.is_authenticated %}
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 20px;">
+                        <h4 style="font-weight: 800; font-size: 1rem; margin-bottom: 12px;">Leave a Product Review</h4>
+                        <form action="{% url 'add_review' product.id %}" method="POST">
+                            {% csrf_token %}
+                            <div class="cps-form-group">
+                                <label class="cps-form-label">Rating</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="cps-form-group">
+                                <label class="cps-form-label">Headline</label>
+                                {{ review_form.headline }}
+                            </div>
+                            <div class="cps-form-group">
+                                <label class="cps-form-label">Your Review</label>
+                                {{ review_form.comment }}
+                            </div>
+                            <button type="submit" class="cps-btn-primary" style="padding: 9px 20px;">
+                                Submit Review
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div style="padding: 16px; background: #f8fafc; border-radius: 8px; text-align: center;">
+                        <a href="{% url 'login' %}?next={{ request.path }}" style="color: var(--cps-red); font-weight: 700;">
+                            Sign in to write a review
+                        </a>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+        <section class="cps-section">
+            <div class="cps-section-header">
+                <h2>Related Products</h2>
+            </div>
+            <div class="cps-products-grid">
+                {% for p in related_products %}
+                    <div class="cps-product-card">
+                        <a href="{% url 'product_detail' p.id %}" class="cps-card-image-box">
+                            {% if p.image %}
+                                <img src="{{ p.image.url }}" alt="{{ p.name }}">
+                            {% endif %}
+                        </a>
+                        <div class="cps-card-body">
+                            <span class="cps-card-cat">{{ p.display_category }}</span>
+                            <h3 class="cps-card-title">
+                                <a href="{% url 'product_detail' p.id %}">{{ p.name }}</a>
+                            </h3>
+                            <div class="cps-card-prices">
+                                <span class="cps-price-current">KSh {{ p.price }}</span>
+                                {% if p.original_price %}
+                                    <span class="cps-price-original">KSh {{ p.original_price }}</span>
+                                {% endif %}
+                            </div>
+                            <form action="{% url 'add_to_cart' p.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="cps-btn-add-cart">Add to Cart</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+</div>
+{% endblock %}

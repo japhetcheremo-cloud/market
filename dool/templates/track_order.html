@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Your Order | Cheremo Promised Shop Kenya{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>Track Order</span>
+    </div>
+
+    <!-- Tracking Search Form -->
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 36px 24px; max-width: 680px; margin: 0 auto 30px; text-align: center; box-shadow: var(--shadow-sm);">
+        <span style="font-size: 2.5rem; display: block; margin-bottom: 8px;">📦</span>
+        <h1 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--cps-black); margin-bottom: 8px;">
+            Track Your Order
+        </h1>
+        <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 24px;">
+            Enter your Cheremo Order Number and registered phone number to view live fulfillment and delivery updates.
+        </p>
+
+        <form method="GET" action="{% url 'track_order' %}" style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input 
+                    type="text" 
+                    name="order_number" 
+                    value="{{ order_num }}" 
+                    placeholder="Order Number (e.g. CPS-20261125-...)" 
+                    required 
+                    class="cps-form-control" 
+                    style="flex: 1.2; font-weight: 700;"
+                >
+                <input 
+                    type="tel" 
+                    name="phone" 
+                    value="{{ phone }}" 
+                    placeholder="Phone (optional)" 
+                    class="cps-form-control" 
+                    style="flex: 1;"
+                >
+            </div>
+            <button type="submit" class="cps-btn-primary" style="justify-content: center; padding: 12px; font-size: 1rem;">
+                🔍 Track Package Status
+            </button>
+        </form>
+    </div>
+
+    <!-- Tracking Results -->
+    {% if order %}
+        <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 30px; max-width: 850px; margin: 0 auto; box-shadow: var(--shadow-md);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 16px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: var(--cps-black);">
+                        Order #{{ order.order_number }}
+                    </h2>
+                    <span style="font-size: 0.82rem; color: #64748b;">Placed on {{ order.created_at|date:"M d, Y • h:i A" }}</span>
+                </div>
+                <div>
+                    <span class="cps-badge {% if order.order_status == 'delivered' %}cps-badge-green{% elif order.order_status == 'cancelled' %}cps-badge-red{% else %}cps-badge-gold{% endif %}" style="font-size: 0.9rem; padding: 6px 14px;">
+                        Status: {{ order.get_order_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Milestone Progress Tracker -->
+            <div style="margin: 30px 0 40px;">
+                <div style="display: flex; justify-content: space-between; position: relative;">
+                    <!-- Line background -->
+                    <div style="position: absolute; top: 18px; left: 30px; right: 30px; height: 4px; background: #e2e8f0; z-index: 1;"></div>
+                    
+                    <!-- Milestone 1: Placed -->
+                    <div style="position: relative; z-index: 2; text-align: center; width: 80px;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: #16a34a; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-weight: 700;">
+                            ✓
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: var(--cps-black);">Order Placed</div>
+                    </div>
+
+                    <!-- Milestone 2: Paid -->
+                    <div style="position: relative; z-index: 2; text-align: center; width: 80px;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: {% if order.payment_status == 'paid' or order.order_status in 'processing,shipped,out_for_delivery,delivered' %}#16a34a{% else %}#e2e8f0; color:#64748b{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-weight: 700;">
+                            {% if order.payment_status == 'paid' %}✓{% else %}2{% endif %}
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: var(--cps-black);">Payment</div>
+                    </div>
+
+                    <!-- Milestone 3: Processing / Packed -->
+                    <div style="position: relative; z-index: 2; text-align: center; width: 80px;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: {% if order.order_status in 'processing,shipped,out_for_delivery,delivered' %}#16a34a{% else %}#e2e8f0; color:#64748b{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-weight: 700;">
+                            {% if order.order_status in 'processing,shipped,out_for_delivery,delivered' %}✓{% else %}3{% endif %}
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: var(--cps-black);">Processing</div>
+                    </div>
+
+                    <!-- Milestone 4: Shipped / In Transit -->
+                    <div style="position: relative; z-index: 2; text-align: center; width: 80px;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: {% if order.order_status in 'shipped,out_for_delivery,delivered' %}#16a34a{% else %}#e2e8f0; color:#64748b{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-weight: 700;">
+                            {% if order.order_status in 'shipped,out_for_delivery,delivered' %}✓{% else %}4{% endif %}
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: var(--cps-black);">Dispatched</div>
+                    </div>
+
+                    <!-- Milestone 5: Delivered -->
+                    <div style="position: relative; z-index: 2; text-align: center; width: 80px;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: {% if order.order_status == 'delivered' %}#16a34a{% else %}#e2e8f0; color:#64748b{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-weight: 700;">
+                            {% if order.order_status == 'delivered' %}✓{% else %}5{% endif %}
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: var(--cps-black);">Delivered</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details Cards -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+                    <h4 style="font-weight: 700; font-size: 0.95rem; margin-bottom: 8px;">Delivery Details</h4>
+                    <div style="font-size: 0.85rem; line-height: 1.5; color: #475569;">
+                        <div>Recipient: <strong>{{ order.full_name }}</strong></div>
+                        <div>Phone: <strong>{{ order.phone }}</strong></div>
+                        <div>Address: {{ order.street_address }}, {{ order.town }}, {{ order.county }}</div>
+                        <div>Shipping Method: {{ order.get_shipping_method_display }}</div>
+                        {% if order.tracking_number %}
+                            <div>Waybill/Courier Tracking: <strong style="color: var(--cps-red);">{{ order.tracking_number }}</strong></div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+                    <h4 style="font-weight: 700; font-size: 0.95rem; margin-bottom: 8px;">Payment & Total</h4>
+                    <div style="font-size: 0.85rem; line-height: 1.5; color: #475569;">
+                        <div>Payment Method: <strong>{{ order.get_payment_method_display }}</strong></div>
+                        <div>Payment Status: <strong>{{ order.get_payment_status_display }}</strong></div>
+                        {% if order.mpesa_receipt_number %}
+                            <div>M-Pesa Receipt: <strong>{{ order.mpesa_receipt_number }}</strong></div>
+                        {% endif %}
+                        <div>Total Value: <strong style="color: var(--cps-red); font-size: 1.05rem;">KSh {{ order.total }}</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="https://wa.me/{{ site_settings.whatsapp_number }}?text=Hello%20support,%20inquiring%20about%20Order%20{{ order.order_number }}" target="_blank" class="cps-btn-whatsapp-direct" style="display: inline-flex; width: auto; padding: 10px 24px;">
+                    💬 Inquire on WhatsApp for Order #{{ order.order_number }}
+                </a>
+            </div>
+        </div>
+    {% elif searched %}
+        <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 40px 20px; max-width: 600px; margin: 0 auto; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🔍</div>
+            <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 6px;">No Order Found</h3>
+            <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 20px;">
+                We could not find an order matching "<strong>{{ order_num }}</strong>". Please double check your order reference from your SMS or WhatsApp confirmation.
+            </p>
+            <a href="https://wa.me/{{ site_settings.whatsapp_number }}" target="_blank" class="cps-btn-primary">
+                Contact Customer Support on WhatsApp
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

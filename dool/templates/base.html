@@ -1,322 +1,348 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CHEREMO PROMISED SHOP | Kenya's Modern Online Marketplace{% endblock %}</title>
+    <meta name="description" content="Shop quality electronics, phones, cereals, groceries, fashion, shoes and home essentials at Cheremo Promised Shop Kenya. Fast delivery & Lipa na M-Pesa.">
 
-    <title>Cheremo Promised Shop</title>
-
-    <!-- ================= CSS ================= -->
-
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{% static 'marketplace.css' %}">
     <link rel="stylesheet" href="{% static 'style.css' %}">
-    <link rel="stylesheet" href="{% static 'navbar.css' %}">
-    <link rel="stylesheet" href="{% static 'hero.css' %}">
-    <link rel="stylesheet" href="{% static 'categories.css' %}">
-    <link rel="stylesheet" href="{% static 'products.css' %}">
-    <link rel="stylesheet" href="{% static 'footer.css' %}">
-    <link rel="stylesheet" href="{% static 'responsive.css' %}">
-    <link rel="stylesheet" href="{% static 'buy.css' %}">
-    <link rel="stylesheet" href="{% static 'cart.css' %}">
-    <link rel="stylesheet" href="{% static 'login.css' %}">
-    <link rel="stylesheet" href="{% static 'signup.css' %}">
-    <link rel="stylesheet" href="{% static 'profile.css' %}">
-    <link rel="stylesheet" href="{% static 'checkout.css' %}">
-    <link rel="stylesheet" href="{% static 'welcome.css' %}">
-
-
+    {% block extra_css %}{% endblock %}
 </head>
-
-
 <body>
 
-<!-- =====================================================
-     TOP HEADER
-===================================================== -->
-
-<header class="top-header">
-
-    <!-- LOGO -->
-
-    <div class="logo">
-
-        <a href="{% url 'home' %}">
-            <span class="logo-red">Cheremo</span>
-            <span class="logo-black"> Promised Shop</span>
-        </a>
-
+    <!-- ======================================================================
+         1. TOP ANNOUNCEMENT BAR
+    ====================================================================== -->
+    <div class="cps-top-bar">
+        <div class="cps-container cps-top-bar-inner">
+            <div class="cps-announcement">
+                <span>{{ site_settings.announcement_bar }}</span>
+            </div>
+            <div class="cps-top-links">
+                <a href="{% url 'track_order' %}">📦 Track My Order</a>
+                <a href="https://wa.me/{{ site_settings.whatsapp_number }}" target="_blank" rel="noopener">💬 WhatsApp: {{ site_settings.phone }}</a>
+                <a href="{% url 'contact' %}">Support</a>
+            </div>
+        </div>
     </div>
 
-
-    <!-- SEARCH -->
-
-    <div class="search-area">
-
-        <input
-            type="text"
-            name="search"
-            placeholder="Search products, brands and categories..."
-        >
-
-        <button type="button">
-            Search
-        </button>
-
-    </div>
-
-
-    <!-- HEADER LINKS -->
-
-    <div class="header-icons">
-
-        {% if user.is_authenticated %}
-
-            <!-- PROFILE -->
-
-            <a href="{% url 'profile' %}">
-                👤 {{ user.username }}
+    <!-- ======================================================================
+         2. MAIN HEADER (KILIMALL STYLE)
+    ====================================================================== -->
+    <header class="cps-main-header">
+        <div class="cps-container cps-header-inner">
+            
+            <!-- Logo -->
+            <a href="{% url 'home' %}" class="cps-logo">
+                <div class="cps-logo-icon">CPS</div>
+                <div class="cps-logo-text">
+                    <span class="cps-logo-title"><span>CHEREMO</span> PROMISED</span>
+                    <span class="cps-logo-subtitle">Online Marketplace • Kenya</span>
+                </div>
             </a>
 
+            <!-- Search Area -->
+            <div class="cps-search-wrapper">
+                <form action="{% url 'catalog' %}" method="GET" class="cps-search-form">
+                    <select name="category" class="cps-search-cat-select">
+                        <option value="">All Categories</option>
+                        {% for cat in nav_categories %}
+                            <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <input 
+                        type="text" 
+                        name="q" 
+                        id="cps-main-search" 
+                        class="cps-search-input" 
+                        placeholder="Search products, brands, groceries, electronics..." 
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="cps-search-btn">
+                        <span>🔍</span>
+                        <span>Search</span>
+                    </button>
+                </form>
 
-            <!-- DASHBOARD -->
+                <!-- Search Suggestions Autocomplete -->
+                <div id="cps-search-suggestions" class="cps-search-suggestions"></div>
+            </div>
 
-            <a href="{% url 'dashboard' %}">
-                Dashboard
-            </a>
-
-
-            <!-- ADMIN -->
-
-            {% if user.is_staff %}
-
-                <a href="{% url 'admin_dashboard' %}">
-                    Admin
+            <!-- Action Badges (Compare, Wishlist, Cart, Account) -->
+            <div class="cps-header-actions">
+                
+                <!-- Compare -->
+                <a href="{% url 'compare_products' %}" class="cps-action-btn" title="Product Comparison">
+                    <span class="cps-action-icon">⚖️</span>
+                    <div class="cps-action-text">
+                        <small>Compare</small>
+                        <span>Products</span>
+                    </div>
                 </a>
 
-            {% endif %}
+                <!-- Wishlist -->
+                <a href="{% url 'wishlist' %}" class="cps-action-btn" title="Saved Wishlist">
+                    <span class="cps-action-icon">
+                        ❤️
+                        <span id="wishlist-count-badge" class="cps-count-badge">{{ wishlist_count }}</span>
+                    </span>
+                    <div class="cps-action-text">
+                        <small>My</small>
+                        <span>Wishlist</span>
+                    </div>
+                </a>
 
+                <!-- Cart -->
+                <a href="{% url 'cart' %}" class="cps-action-btn" title="Shopping Cart">
+                    <span class="cps-action-icon">
+                        🛒
+                        <span class="cps-count-badge">{{ cart_count }}</span>
+                    </span>
+                    <div class="cps-action-text">
+                        <small>Cart</small>
+                        <span>KSh Total</span>
+                    </div>
+                </a>
 
-            <!-- LOGOUT -->
+                <!-- Account / Login -->
+                <div class="cps-user-dropdown-wrapper">
+                    <div class="cps-action-btn" style="cursor: pointer;">
+                        <span class="cps-action-icon">👤</span>
+                        <div class="cps-action-text">
+                            {% if user.is_authenticated %}
+                                <small>Hello, {{ user.first_name|default:user.username }}</small>
+                                <span>Account ▾</span>
+                            {% else %}
+                                <small>Welcome</small>
+                                <span>Sign In ▾</span>
+                            {% endif %}
+                        </div>
+                    </div>
 
-            <form
-                action="{% url 'logout' %}"
-                method="post"
-                class="logout-form"
-            >
+                    <div class="cps-user-dropdown-menu">
+                        {% if user.is_authenticated %}
+                            <div style="padding: 10px 18px; border-bottom: 1px solid #f1f5f9; font-weight: 700; color: #111827;">
+                                {{ user.username }}
+                                <div style="font-size: 0.75rem; color: #64748b; font-weight: normal;">{{ user.email }}</div>
+                            </div>
+                            <a href="{% url 'dashboard' %}">📊 Account Dashboard</a>
+                            <a href="{% url 'my_orders' %}">📦 My Orders</a>
+                            <a href="{% url 'profile' %}">⚙️ Profile & Addresses</a>
+                            <a href="{% url 'wishlist' %}">❤️ My Wishlist</a>
+                            {% if user.is_staff or user.is_superuser %}
+                                <div class="cps-dropdown-divider"></div>
+                                <a href="{% url 'admin_dashboard' %}" style="color: #c62828; font-weight: 700;">⚡ Merchant Admin Panel</a>
+                            {% endif %}
+                            <div class="cps-dropdown-divider"></div>
+                            <form action="{% url 'logout' %}" method="POST" style="margin: 0;">
+                                {% csrf_token %}
+                                <button type="submit">🚪 Sign Out</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}" style="font-weight: 700; color: #c62828;">🔑 Sign In</a>
+                            <a href="{% url 'signup' %}">📝 Register Account</a>
+                            <div class="cps-dropdown-divider"></div>
+                            <a href="{% url 'track_order' %}">📦 Track Order</a>
+                        {% endif %}
+                    </div>
+                </div>
 
-                {% csrf_token %}
+            </div>
 
-                <button
-                    type="submit"
-                    class="logout-btn-nav"
-                >
-                    Logout
-                </button>
+        </div>
+    </header>
 
-            </form>
-
-
-        {% else %}
-
-            <!-- LOGIN -->
-
-            <a href="{% url 'login' %}">
-                Login
+    <!-- ======================================================================
+         3. CATEGORY NAVIGATION BAR
+    ====================================================================== -->
+    <nav class="cps-navbar">
+        <div class="cps-container cps-navbar-inner">
+            <a href="{% url 'catalog' %}" class="cps-all-cats-btn">
+                <span>☰</span>
+                <span>ALL CATEGORIES</span>
             </a>
 
+            <div class="cps-nav-links">
+                <a href="{% url 'home' %}" class="cps-nav-link">Home</a>
+                <a href="{% url 'catalog' %}?sort=bestseller" class="cps-nav-link hot">🔥 Flash Deals</a>
+                {% for cat in featured_nav_categories %}
+                    <a href="{% url 'category_detail' cat.slug %}" class="cps-nav-link">
+                        <span>{{ cat.icon }}</span>
+                        <span>{{ cat.name }}</span>
+                    </a>
+                {% endfor %}
+                <a href="{% url 'track_order' %}" class="cps-nav-link">📦 Track Order</a>
+                <a href="{% url 'about' %}" class="cps-nav-link">About Us</a>
+                <a href="{% url 'contact' %}" class="cps-nav-link">Customer Care</a>
+            </div>
+        </div>
+    </nav>
 
-            <!-- SIGN UP -->
+    <!-- ======================================================================
+         4. FLASH MESSAGES NOTIFICATION
+    ====================================================================== -->
+    {% if messages %}
+        <div class="cps-container cps-alerts">
+            {% for message in messages %}
+                <div class="cps-alert cps-alert-{{ message.tags }}">
+                    <span>{{ message }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-size:1.1rem;">×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
-            <a href="{% url 'signup' %}">
-                Sign Up
-            </a>
+    <!-- ======================================================================
+         5. MAIN CONTENT BLOCK
+    ====================================================================== -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
 
-        {% endif %}
+    <!-- ======================================================================
+         6. FLOATING WHATSAPP BUTTON
+    ====================================================================== -->
+    <a 
+        href="https://wa.me/{{ site_settings.whatsapp_number }}?text=Hello%20Cheremo%20Promised%20Shop,%20I%20need%20assistance%20with%20shopping" 
+        class="whatsapp-float" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        title="Chat on WhatsApp"
+        style="position: fixed; bottom: 75px; right: 20px; width: 55px; height: 55px; background: #25d366; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.25); z-index: 9998;"
+    >
+        💬
+    </a>
 
+    <!-- ======================================================================
+         7. COMPREHENSIVE COMMERCIAL FOOTER
+    ====================================================================== -->
+    <footer class="cps-footer">
+        <div class="cps-container">
+            <div class="cps-footer-grid">
+                
+                <!-- Col 1: About & Trust -->
+                <div class="cps-footer-col">
+                    <h4>CHEREMO PROMISED SHOP</h4>
+                    <p style="font-size: 0.88rem; line-height: 1.6; margin-bottom: 14px; color: #cbd5e1;">
+                        Kenya's premier online shopping destination offering 100% genuine farm-fresh cereals, electronics, phones, sneakers, fashion, and household goods at unbeatable wholesale & retail prices.
+                    </p>
+                    <div style="font-size: 0.84rem; color: #94a3b8; display: flex; flex-direction: column; gap: 6px;">
+                        <div>📍 Nairobi Central Business District, Kenya</div>
+                        <div>📞 Customer Support: {{ site_settings.phone }}</div>
+                        <div>📧 Email: {{ site_settings.email }}</div>
+                    </div>
+                </div>
 
-        <!-- DARK MODE -->
+                <!-- Col 2: Categories -->
+                <div class="cps-footer-col">
+                    <h4>TOP CATEGORIES</h4>
+                    <ul class="cps-footer-links">
+                        <li><a href="{% url 'catalog' %}?category=groceries">🛒 Cereals & Farm Groceries</a></li>
+                        <li><a href="{% url 'catalog' %}?category=electronics">💻 TVs & Electronics</a></li>
+                        <li><a href="{% url 'catalog' %}?category=phones-and-tablets">📱 Smartphones & Tablets</a></li>
+                        <li><a href="{% url 'catalog' %}?category=shoes">👟 Men & Women Footwear</a></li>
+                        <li><a href="{% url 'catalog' %}?category=fashion-and-clothing">👕 Fashion & Apparel</a></li>
+                        <li><a href="{% url 'catalog' %}?category=home-and-kitchen">🍳 Home & Kitchen Appliances</a></li>
+                    </ul>
+                </div>
 
-        <button
-            type="button"
-            id="mode-toggle"
-            aria-label="Toggle dark mode"
-            title="Toggle dark mode"
-        >
-            🌙
-        </button>
+                <!-- Col 3: Customer Care -->
+                <div class="cps-footer-col">
+                    <h4>CUSTOMER CARE</h4>
+                    <ul class="cps-footer-links">
+                        <li><a href="{% url 'track_order' %}">📦 Track Your Order</a></li>
+                        <li><a href="{% url 'returns' %}">🔄 7-Day Return Policy</a></li>
+                        <li><a href="{% url 'faq' %}">❓ Frequently Asked Questions</a></li>
+                        <li><a href="{% url 'contact' %}">📞 Contact Customer Support</a></li>
+                        <li><a href="{% url 'terms' %}">📜 Terms & Conditions</a></li>
+                        <li><a href="{% url 'privacy' %}">🔒 Privacy & Data Protection</a></li>
+                    </ul>
+                </div>
 
+                <!-- Col 4: Newsletter & Payments -->
+                <div class="cps-footer-col">
+                    <h4>NEWSLETTER & DEALS</h4>
+                    <p style="font-size: 0.84rem; margin-bottom: 12px; color: #cbd5e1;">
+                        Subscribe to get instant alerts on Kilimall-style flash sales and exclusive discount coupons.
+                    </p>
+                    <form action="{% url 'newsletter_subscribe' %}" method="POST" style="display: flex; gap: 6px; margin-bottom: 16px;">
+                        {% csrf_token %}
+                        <input 
+                            type="email" 
+                            name="email" 
+                            placeholder="Enter your email" 
+                            required 
+                            style="flex: 1; padding: 9px 12px; border: 1px solid #334155; border-radius: 4px; background: #0f172a; color: white; font-size: 0.85rem;"
+                        >
+                        <button type="submit" style="background: var(--cps-red); color: white; border: none; padding: 0 16px; border-radius: 4px; font-weight: 700; cursor: pointer;">
+                            Join
+                        </button>
+                    </form>
+
+                    <div style="margin-top: 10px;">
+                        <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; color: #f1f5f9; display: block; margin-bottom: 6px;">Secure Payment Options</span>
+                        <div class="cps-payment-icons">
+                            <span class="cps-payment-badge mpesa">LIPA NA M-PESA</span>
+                            <span class="cps-payment-badge">VISA</span>
+                            <span class="cps-payment-badge">MASTERCARD</span>
+                            <span class="cps-payment-badge">PAY ON DELIVERY</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Bottom Bar -->
+            <div class="cps-footer-bottom">
+                <div>
+                    &copy; {% now "Y" %} <strong>CHEREMO PROMISED SHOP</strong>. All Rights Reserved. Built for high performance Kenya & East Africa e-commerce.
+                </div>
+                <div style="font-size: 0.78rem; color: #64748b;">
+                    Delivering countrywide: Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Kiambu, Machakos & all 47 counties.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================================================================
+         8. MOBILE BOTTOM STICKY NAVIGATION BAR
+    ====================================================================== -->
+    <div class="cps-mobile-bottom-bar">
+        <a href="{% url 'home' %}" class="cps-mobile-nav-item active">
+            <span class="cps-mobile-nav-icon">🏠</span>
+            <span>Home</span>
+        </a>
+        <a href="{% url 'catalog' %}" class="cps-mobile-nav-item">
+            <span class="cps-mobile-nav-icon">📂</span>
+            <span>Categories</span>
+        </a>
+        <a href="{% url 'wishlist' %}" class="cps-mobile-nav-item">
+            <span class="cps-mobile-nav-icon">
+                ❤️
+                <span class="cps-count-badge" style="top:-4px; right:-8px;">{{ wishlist_count }}</span>
+            </span>
+            <span>Wishlist</span>
+        </a>
+        <a href="{% url 'cart' %}" class="cps-mobile-nav-item">
+            <span class="cps-mobile-nav-icon">
+                🛒
+                <span class="cps-count-badge" style="top:-4px; right:-8px;">{{ cart_count }}</span>
+            </span>
+            <span>Cart</span>
+        </a>
+        <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="cps-mobile-nav-item">
+            <span class="cps-mobile-nav-icon">👤</span>
+            <span>Account</span>
+        </a>
     </div>
 
-</header>
-
-
-<!-- =====================================================
-     MAIN NAVIGATION
-===================================================== -->
-
-<nav class="menu">
-
-    <!-- HOME -->
-
-    <a href="{% url 'home' %}">
-        🏠 Home
-    </a>
-
-
-    <!-- CATEGORIES -->
-
-    <a href="#">
-        📂 Categories
-    </a>
-
-
-   <!-- DEALS -->
-
-<a href="{% url 'home' %}">
-    🔥 Deals
-</a>
-
-
-<!-- NEW ARRIVALS -->
-
-<a href="{% url 'home' %}">
-    🆕 New Arrivals
-</a>
-
-
-<!-- WISHLIST -->
-
-<a href="{% url 'home' %}">
-    ❤️ Wishlist
-</a>
-
-
-    <!-- CART -->
-
-    <a href="{% url 'cart' %}">
-        🛒 Cart
-    </a>
-
-
-    <!-- CONTACT -->
-
-    <a href="#">
-        📞 Contact
-    </a>
-
-</nav>
-
-
-<!-- =====================================================
-     PAGE CONTENT
-===================================================== -->
-
-<main>
-
-    {% block content %}
-    {% endblock %}
-
-</main>
-
-
-<!-- =====================================================
-     WHATSAPP FLOATING BUTTON
-===================================================== -->
-
-<a
-    href="https://wa.me/254719678760"
-    class="whatsapp-float"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Contact us on WhatsApp"
->
-    💬
-</a>
-
-
-<!-- =====================================================
-     DARK MODE SCRIPT
-===================================================== -->
-
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const modeToggle = document.getElementById("mode-toggle");
-
-    if (!modeToggle) {
-        return;
-    }
-
-
-    /* ================================================
-       LOAD SAVED THEME
-    ================================================ */
-
-    const savedTheme = localStorage.getItem("theme");
-
-
-    if (savedTheme === "dark") {
-
-        document.body.classList.add("dark");
-
-        modeToggle.textContent = "☀️";
-
-    } else {
-
-        document.body.classList.remove("dark");
-
-        modeToggle.textContent = "🌙";
-
-    }
-
-
-    /* ================================================
-       TOGGLE DARK MODE
-    ================================================ */
-
-    modeToggle.addEventListener("click", function () {
-
-        document.body.classList.toggle("dark");
-
-
-        /* Check current mode */
-
-        if (document.body.classList.contains("dark")) {
-
-            /* DARK MODE */
-
-            localStorage.setItem("theme", "dark");
-
-            modeToggle.textContent = "☀️";
-
-        } else {
-
-            /* LIGHT MODE */
-
-            localStorage.setItem("theme", "light");
-
-            modeToggle.textContent = "🌙";
-
-        }
-
-    });
-
-});
-
-</script>
-
-
-<!-- =====================================================
-     SLIDER JAVASCRIPT
-===================================================== -->
-
-<script src="{% static 'js/slider.js' %}"></script>
-<script src="{% static 'js/welcome.js' %}"></script>
-
-
+    <!-- Scripts -->
+    <script src="{% static 'marketplace.js' %}"></script>
+    {% block extra_js %}{% endblock %}
 </body>
-
 </html>

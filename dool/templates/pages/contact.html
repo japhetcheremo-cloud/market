@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Customer Care | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>Customer Support</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            
+            <!-- Left: Contact Details -->
+            <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 36px 28px; box-shadow: var(--shadow-sm);">
+                <h1 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--cps-black); margin-bottom: 12px;">
+                    We are here to help!
+                </h1>
+                <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 24px;">
+                    Have questions about an order, grain wholesale pricing, delivery schedules, or product specifications? Contact our Nairobi support team anytime.
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 18px;">
+                    <div style="display: flex; gap: 14px; align-items: center;">
+                        <div style="width: 44px; height: 44px; background: #fee2e2; color: var(--cps-red); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            📞
+                        </div>
+                        <div>
+                            <span style="font-size: 0.78rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Call Support</span>
+                            <div style="font-size: 1.05rem; font-weight: 800; color: var(--cps-black);">{{ site_settings.phone }}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 14px; align-items: center;">
+                        <div style="width: 44px; height: 44px; background: #dcfce7; color: #16a34a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            💬
+                        </div>
+                        <div>
+                            <span style="font-size: 0.78rem; color: #64748b; font-weight: 700; text-transform: uppercase;">WhatsApp Desk</span>
+                            <div>
+                                <a href="https://wa.me/{{ site_settings.whatsapp_number }}" target="_blank" style="color: #16a34a; font-weight: 800; font-size: 1.05rem;">
+                                    +{{ site_settings.whatsapp_number }} (Chat Now)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 14px; align-items: center;">
+                        <div style="width: 44px; height: 44px; background: #eff6ff; color: #2563eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            📧
+                        </div>
+                        <div>
+                            <span style="font-size: 0.78rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Email Inquiries</span>
+                            <div style="font-size: 1rem; font-weight: 700; color: var(--cps-black);">{{ site_settings.email }}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 14px; align-items: center;">
+                        <div style="width: 44px; height: 44px; background: #fef3c7; color: #b45309; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            📍
+                        </div>
+                        <div>
+                            <span style="font-size: 0.78rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Location & Pickups</span>
+                            <div style="font-size: 0.95rem; font-weight: 700; color: var(--cps-black);">{{ site_settings.address }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Send Message Form -->
+            <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 36px 28px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: var(--cps-black); margin-bottom: 16px;">
+                    Send Us a Direct Message
+                </h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Your Name *</label>
+                        <input type="text" name="name" class="cps-form-control" required placeholder="Enter your full name">
+                    </div>
+
+                    <div class="cps-form-grid-2">
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Phone Number *</label>
+                            <input type="tel" name="phone" class="cps-form-control" required placeholder="07XXXXXXXX">
+                        </div>
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Email Address</label>
+                            <input type="email" name="email" class="cps-form-control" placeholder="name@example.com">
+                        </div>
+                    </div>
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Subject</label>
+                        <input type="text" name="subject" class="cps-form-control" placeholder="e.g. Order Inquiry, Bulk Cereals...">
+                    </div>
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Message *</label>
+                        <textarea name="message" rows="4" class="cps-form-control" required placeholder="How can we assist you?"></textarea>
+                    </div>
+
+                    <button type="submit" class="cps-btn-primary" style="padding: 12px 28px; font-size: 1rem;">
+                        Send Inquiry
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

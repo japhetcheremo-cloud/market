@@ -1,0 +1,105 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Product Management{% endblock %}
+
+{% block admin_content %}
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+    
+    <!-- Top Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+        <form method="GET" style="display: flex; gap: 8px;">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search products..." class="cps-form-control" style="width: 280px; padding: 8px 12px; font-size: 0.88rem;">
+            <button type="submit" class="cps-btn-primary" style="padding: 8px 16px; font-size: 0.88rem;">Search</button>
+            {% if q %}
+                <a href="{% url 'admin_products' %}" style="padding: 8px 12px; background: #f1f5f9; border-radius: 6px; font-size: 0.85rem; color: #475569; display: flex; align-items: center;">Reset</a>
+            {% endif %}
+        </form>
+
+        <a href="{% url 'admin_product_add' %}" class="cps-btn-primary" style="padding: 9px 20px; font-size: 0.9rem;">
+            + Add New Product
+        </a>
+    </div>
+
+    <!-- Products Table -->
+    <div style="overflow-x: auto;">
+        <table class="cps-cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price (KSh)</th>
+                    <th>Stock</th>
+                    <th>Featured</th>
+                    <th>Flash Sale</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                    <tr>
+                        <td>
+                            <div class="cps-cart-item-flex">
+                                {% if p.image %}
+                                    <img src="{{ p.image.url }}" alt="{{ p.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                {% endif %}
+                                <div>
+                                    <strong>{{ p.name }}</strong>
+                                    {% if p.brand %}<div style="font-size: 0.75rem; color: #64748b;">{{ p.brand.name }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ p.display_category }}</td>
+                        <td>
+                            <strong>{{ p.price }}</strong>
+                            {% if p.original_price %}
+                                <div style="font-size: 0.75rem; color: #94a3b8; text-decoration: line-through;">{{ p.original_price }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span style="font-weight: 700; color: {% if p.stock < 5 %}#dc2626{% else %}#16a34a{% endif %};">
+                                {{ p.stock }}
+                            </span>
+                        </td>
+                        <td>{% if p.featured %}⭐ Yes{% else %}No{% endif %}</td>
+                        <td>{% if p.is_flash_sale %}⚡ Yes{% else %}No{% endif %}</td>
+                        <td>
+                            <span class="cps-badge {% if p.is_active %}cps-badge-green{% else %}cps-badge-red{% endif %}">
+                                {% if p.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 8px;">
+                                <a href="{% url 'admin_product_edit' p.id %}" style="color: #2563eb; font-weight: 700; font-size: 0.85rem;">Edit</a>
+                                <span style="color: #cbd5e1;">|</span>
+                                <a href="{% url 'admin_product_delete' p.id %}" onclick="return confirm('Delete {{ p.name }}?')" style="color: #dc2626; font-weight: 700; font-size: 0.85rem;">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: #64748b; padding: 24px;">No products found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if products.has_other_pages %}
+        <div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+            {% if products.has_previous %}
+                <a href="?page={{ products.previous_page_number }}&q={{ q }}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">Previous</a>
+            {% endif %}
+            <span style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; font-weight: 700;">
+                Page {{ products.number }} of {{ products.paginator.num_pages }}
+            </span>
+            {% if products.has_next %}
+                <a href="?page={{ products.next_page_number }}&q={{ q }}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">Next</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

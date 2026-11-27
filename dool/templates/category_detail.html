@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} — Buy Online at Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 20px; padding-bottom: 40px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'catalog' %}">Categories</a>
+        <span>/</span>
+        <span>{{ category.name }}</span>
+    </div>
+
+    <!-- Category Banner Header -->
+    <div style="background: linear-gradient(135deg, #b71c1c 0%, #111827 100%); border-radius: var(--radius-lg); padding: 30px; color: white; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="font-size: 2.5rem; display: block; margin-bottom: 6px;">{{ category.icon }}</span>
+            <h1 style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; margin-bottom: 6px;">
+                {{ category.name }}
+            </h1>
+            <p style="color: #cbd5e1; font-size: 0.95rem; max-width: 600px;">
+                {{ category.description|default:"Browse genuine quality products with countrywide delivery and M-Pesa verified checkout." }}
+            </p>
+        </div>
+        <div style="text-align: right; display: none;">
+            <!-- Subcategories pills -->
+        </div>
+    </div>
+
+    {% if subcategories %}
+        <div style="display: flex; gap: 10px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 6px;">
+            {% for sub in subcategories %}
+                <a href="{% url 'category_detail' sub.slug %}" style="padding: 8px 16px; background: white; border: 1px solid var(--cps-gray-200); border-radius: 20px; font-weight: 600; font-size: 0.88rem; white-space: nowrap;">
+                    {{ sub.icon }} {{ sub.name }}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Products Grid -->
+    <div class="cps-products-grid">
+        {% for product in products %}
+            <div class="cps-product-card">
+                {% if product.discount_percentage > 0 %}
+                    <div class="cps-discount-tag">-{{ product.discount_percentage }}%</div>
+                {% endif %}
+
+                <button type="button" class="cps-wishlist-toggle cps-wishlist-ajax-btn" data-product-id="{{ product.id }}">
+                    🤍
+                </button>
+
+                <a href="{% url 'product_detail' product.id %}" class="cps-card-image-box">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                    {% endif %}
+                </a>
+
+                <div class="cps-card-body">
+                    <span class="cps-card-cat">{{ category.name }}</span>
+                    <h3 class="cps-card-title">
+                        <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                    </h3>
+
+                    <div class="cps-card-rating">
+                        ⭐⭐⭐⭐⭐ <span>({{ product.rating_count|default:5 }})</span>
+                    </div>
+
+                    <div class="cps-card-prices">
+                        <span class="cps-price-current">KSh {{ product.price }}</span>
+                        {% if product.original_price %}
+                            <span class="cps-price-original">KSh {{ product.original_price }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="cps-card-actions">
+                        <form action="{% url 'add_to_cart' product.id %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="cps-btn-add-cart">
+                                🛒 Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: white; border-radius: 8px;">
+                <h3>No products in this category yet</h3>
+                <p style="color: #64748b; margin-top: 6px;">New arrivals are being added soon.</p>
+                <a href="{% url 'catalog' %}" class="cps-btn-primary" style="margin-top: 14px; display: inline-flex;">View All Products</a>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

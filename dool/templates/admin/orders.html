@@ -1,0 +1,94 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Order Management{% endblock %}
+
+{% block admin_content %}
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+    
+    <!-- Filter and Search -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+        <form method="GET" style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search by order #, name or phone..." class="cps-form-control" style="width: 280px; padding: 8px 12px; font-size: 0.88rem;">
+            
+            <select name="status" class="form-select" onchange="this.form.submit()" style="padding: 8px 12px; font-size: 0.88rem;">
+                <option value="">All Statuses</option>
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="cps-btn-primary" style="padding: 8px 16px; font-size: 0.88rem;">Filter</button>
+            {% if q or status_filter %}
+                <a href="{% url 'admin_orders' %}" style="padding: 8px 12px; background: #f1f5f9; border-radius: 6px; font-size: 0.85rem; color: #475569;">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Orders Table -->
+    <div style="overflow-x: auto;">
+        <table class="cps-cart-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Customer Name</th>
+                    <th>Phone</th>
+                    <th>Town / County</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Fulfillment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                    <tr>
+                        <td><strong style="color: #0f172a;">#{{ o.order_number }}</strong></td>
+                        <td>{{ o.created_at|date:"M d, Y" }}</td>
+                        <td>{{ o.full_name }}</td>
+                        <td>{{ o.phone }}</td>
+                        <td>{{ o.town }}, {{ o.county }}</td>
+                        <td><strong style="color: var(--cps-red);">KSh {{ o.total }}</strong></td>
+                        <td>
+                            <span class="cps-badge {% if o.payment_status == 'paid' %}cps-badge-green{% elif o.payment_status == 'failed' %}cps-badge-red{% else %}cps-badge-gold{% endif %}">
+                                {{ o.get_payment_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="cps-badge {% if o.order_status == 'delivered' %}cps-badge-green{% elif o.order_status == 'cancelled' %}cps-badge-red{% else %}cps-badge-gold{% endif %}">
+                                {{ o.get_order_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_order_detail' o.order_number %}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.82rem;">
+                                Manage
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; color: #64748b; padding: 24px;">No orders found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if orders.has_other_pages %}
+        <div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+            {% if orders.has_previous %}
+                <a href="?page={{ orders.previous_page_number }}&status={{ status_filter }}&q={{ q }}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">Previous</a>
+            {% endif %}
+            <span style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; font-weight: 700;">
+                Page {{ orders.number }} of {{ orders.paginator.num_pages }}
+            </span>
+            {% if orders.has_next %}
+                <a href="?page={{ orders.next_page_number }}&status={{ status_filter }}&q={{ q }}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">Next</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

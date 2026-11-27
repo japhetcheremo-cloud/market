@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | Cheremo Promised Shop Kenya{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>About Us</span>
+    </div>
+
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 40px 30px; max-width: 900px; margin: 0 auto; box-shadow: var(--shadow-sm);">
+        <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; color: var(--cps-black); margin-bottom: 16px;">
+            About <span style="color: var(--cps-red);">CHEREMO PROMISED SHOP</span>
+        </h1>
+
+        <p style="font-size: 1.05rem; line-height: 1.8; color: var(--cps-slate-700); margin-bottom: 24px;">
+            <strong>CHEREMO PROMISED SHOP</strong> is a premier Kenyan online shopping marketplace built to deliver quality, trust, and wholesale affordability to families, individuals, and businesses across all 47 counties of Kenya.
+        </p>
+
+        <h3 style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: var(--cps-black); margin: 24px 0 10px;">
+            Our Mission & Promise
+        </h3>
+        <p style="font-size: 0.95rem; line-height: 1.7; color: var(--cps-slate-700); margin-bottom: 18px;">
+            We believe that online shopping in Kenya should be transparent, convenient, and reliable. From farm-fresh cereals (Basmati rice, Pishori, Yellow beans, Maize, Kamande, Njugu) directly sourced from Mwea and Makueni farms to brand new smartphones, TVs, fashion, sneakers, and home appliances, we test and inspect every product before dispatch.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 30px 0;">
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
+                <div style="font-size: 2rem; margin-bottom: 8px;">🌾</div>
+                <h4 style="font-weight: 800; margin-bottom: 6px;">Farm to Table</h4>
+                <p style="font-size: 0.85rem; color: #64748b;">Direct partnerships with Kenyan grain growers ensuring grade 1 unadulterated cereals.</p>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
+                <div style="font-size: 2rem; margin-bottom: 8px;">💳</div>
+                <h4 style="font-weight: 800; margin-bottom: 6px;">Lipa na M-Pesa</h4>
+                <p style="font-size: 0.85rem; color: #64748b;">Instant STK push payment via Safaricom Daraja API with zero hidden commissions.</p>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
+                <div style="font-size: 2rem; margin-bottom: 8px;">🚚</div>
+                <h4 style="font-weight: 800; margin-bottom: 6px;">Rapid Dispatch</h4>
+                <p style="font-size: 0.85rem; color: #64748b;">Same-day delivery in Nairobi CBD & metro areas. Reliable countrywide bus and courier partners.</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 36px; padding-top: 24px; border-top: 1px solid #f1f5f9;">
+            <a href="{% url 'home' %}" class="cps-btn-primary" style="padding: 12px 32px; font-size: 1rem;">
+                Explore Our Marketplace Deals →
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

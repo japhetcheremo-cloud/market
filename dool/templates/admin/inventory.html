@@ -1,0 +1,72 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Inventory & Stock Control{% endblock %}
+
+{% block admin_content %}
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+    
+    <div style="margin-bottom: 20px;">
+        <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 4px;">
+            Real-Time Product Stock Management
+        </h3>
+        <p style="color: #64748b; font-size: 0.88rem; margin: 0;">Quickly restock inventory and monitor low stock items across your catalog.</p>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="cps-cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Unit Price</th>
+                    <th>Current Stock</th>
+                    <th>Stock Alert Level</th>
+                    <th>Quick Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                    <tr>
+                        <td>
+                            <div class="cps-cart-item-flex">
+                                {% if p.image %}
+                                    <img src="{{ p.image.url }}" alt="{{ p.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px;">
+                                {% endif %}
+                                <strong>{{ p.name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ p.display_category }}</td>
+                        <td>KSh {{ p.price }}</td>
+                        <td>
+                            <strong style="font-size: 1.1rem; color: {% if p.stock < 5 %}#dc2626{% else %}#16a34a{% endif %};">
+                                {{ p.stock }}
+                            </strong>
+                        </td>
+                        <td>
+                            {% if p.stock == 0 %}
+                                <span class="cps-badge cps-badge-red">Out of Stock</span>
+                            {% elif p.stock < 5 %}
+                                <span class="cps-badge cps-badge-gold">Critical Low</span>
+                            {% else %}
+                                <span class="cps-badge cps-badge-green">Healthy</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" style="display: flex; gap: 6px; align-items: center;">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="{{ p.id }}">
+                                <input type="number" name="stock" value="{{ p.stock }}" min="0" class="cps-form-control" style="width: 80px; padding: 6px 8px; font-weight: 700;">
+                                <button type="submit" class="cps-btn-primary" style="padding: 6px 12px; font-size: 0.8rem; background: var(--cps-black);">
+                                    Update
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

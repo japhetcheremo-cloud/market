@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search & Product Catalog | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 20px; padding-bottom: 40px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'catalog' %}">Catalog</a>
+        {% if selected_category %}
+            <span>/</span>
+            <span>{{ selected_category.name }}</span>
+        {% endif %}
+        {% if query %}
+            <span>/</span>
+            <span>Search: "{{ query }}"</span>
+        {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+        <div style="display: grid; grid-template-columns: 260px 1fr; gap: 24px;">
+            
+            <!-- Left Filter Sidebar -->
+            <aside style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-md); padding: 20px; height: fit-content;">
+                <h3 style="font-family: var(--font-heading); font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
+                    Filter Products
+                </h3>
+
+                <form method="GET" action="{% url 'catalog' %}">
+                    {% if query %}
+                        <input type="hidden" name="q" value="{{ query }}">
+                    {% endif %}
+
+                    <!-- Categories Filter -->
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 8px;">Category</label>
+                        <select name="category" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            {% for cat in all_categories %}
+                                <option value="{{ cat.slug }}" {% if category_slug == cat.slug %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Brand Filter -->
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 8px;">Brand</label>
+                        <select name="brand" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Brands</option>
+                            {% for b in all_brands %}
+                                <option value="{{ b.slug }}" {% if brand_slug == b.slug %}selected{% endif %}>
+                                    {{ b.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 8px;">Price Range (KSh)</label>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min" class="form-input" style="padding: 6px 8px; font-size: 0.85rem;">
+                            <span>-</span>
+                            <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max" class="form-input" style="padding: 6px 8px; font-size: 0.85rem;">
+                        </div>
+                    </div>
+
+                    <!-- Stock Status -->
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
+                            <input type="checkbox" name="in_stock" value="1" {% if in_stock_only == '1' %}checked{% endif %}>
+                            In Stock Only
+                        </label>
+                    </div>
+
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="cps-btn-primary" style="flex: 1; padding: 8px 12px; font-size: 0.88rem; justify-content: center;">
+                            Apply
+                        </button>
+                        <a href="{% url 'catalog' %}" style="padding: 8px 12px; background: #f1f5f9; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #475569; display: flex; align-items: center;">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Main Catalog Area -->
+            <div>
+                <!-- Top Toolbar -->
+                <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-md); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <strong style="color: var(--cps-black);">{{ total_count }}</strong> products found
+                        {% if query %}for <strong style="color: var(--cps-red);">"{{ query }}"</strong>{% endif %}
+                    </div>
+
+                    <!-- Sort -->
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 0.85rem; color: #64748b;">Sort by:</span>
+                        <form method="GET" id="sort-form">
+                            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                            {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+                            {% if brand_slug %}<input type="hidden" name="brand" value="{{ brand_slug }}">{% endif %}
+                            {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+                            {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+                            <select name="sort" class="form-select" onchange="document.getElementById('sort-form').submit()" style="padding: 6px 12px; font-size: 0.88rem;">
+                                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="bestseller" {% if sort == 'bestseller' %}selected{% endif %}>Best Selling</option>
+                                <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Customer Rating</option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="cps-products-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    {% for product in products %}
+                        <div class="cps-product-card">
+                            {% if product.discount_percentage > 0 %}
+                                <div class="cps-discount-tag">-{{ product.discount_percentage }}%</div>
+                            {% endif %}
+
+                            <button type="button" class="cps-wishlist-toggle cps-wishlist-ajax-btn" data-product-id="{{ product.id }}">
+                                🤍
+                            </button>
+
+                            <a href="{% url 'product_detail' product.id %}" class="cps-card-image-box">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                                {% endif %}
+                            </a>
+
+                            <div class="cps-card-body">
+                                <span class="cps-card-cat">{{ product.display_category }}</span>
+                                <h3 class="cps-card-title">
+                                    <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                                </h3>
+
+                                <div class="cps-card-rating">
+                                    ⭐⭐⭐⭐⭐ <span>({{ product.rating_count|default:5 }})</span>
+                                </div>
+
+                                <div class="cps-card-prices">
+                                    <span class="cps-price-current">KSh {{ product.price }}</span>
+                                    {% if product.original_price %}
+                                        <span class="cps-price-original">KSh {{ product.original_price }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="cps-card-actions">
+                                    <form action="{% url 'add_to_cart' product.id %}" method="POST">
+                                        {% csrf_token %}
+                                        <button type="submit" class="cps-btn-add-cart">
+                                            🛒 Add to Cart
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: white; border-radius: 8px;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🔍</div>
+                            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">No matching products found</h3>
+                            <p style="color: #64748b; margin-bottom: 18px;">Try adjusting your search keywords or price filters.</p>
+                            <a href="{% url 'catalog' %}" class="cps-btn-primary">Browse All Products</a>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div style="display: flex; justify-content: center; gap: 8px; margin-top: 30px;">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}&sort={{ sort }}&category={{ category_slug }}&q={{ query }}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">
+                                Previous
+                            </a>
+                        {% endif %}
+
+                        <span style="padding: 8px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; font-weight: 700;">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}&sort={{ sort }}&category={{ category_slug }}&q={{ query }}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">
+                                Next
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

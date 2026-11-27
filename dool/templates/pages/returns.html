@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}7-Day Return Policy | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>Return & Refund Policy</span>
+    </div>
+
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 40px 30px; max-width: 850px; margin: 0 auto; box-shadow: var(--shadow-sm); line-height: 1.8; color: var(--cps-slate-700);">
+        <h1 style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--cps-black); margin-bottom: 20px;">
+            7-Day Return & Refund Guarantee
+        </h1>
+
+        <p>We want you to be 100% satisfied with every purchase from Cheremo Promised Shop. If a product arrives defective, damaged, or significantly different from description, you can return it within <strong>7 days</strong> of delivery.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">1. Eligibility Criteria</h3>
+        <ul style="padding-left: 20px;">
+            <li>Items must be in original condition, unused, with tags and packaging intact.</li>
+            <li>Electronics and phones must include all original cords, accessories, and user manuals.</li>
+            <li>Perishable grains or broken packaging must be reported within 24 hours of delivery.</li>
+        </ul>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">2. How to Request a Return</h3>
+        <p>1. Contact customer care via WhatsApp (<strong>{{ site_settings.phone }}</strong>) or email (<strong>{{ site_settings.email }}</strong>) with your Order Reference Number.<br>
+        2. Share photos or video of the defect.<br>
+        3. Drop the parcel at our Nairobi CBD station or regional return center.</p>
+
+        <h3 style="color: var(--cps-black); margin-top: 20px;">3. Refunds & Replacements</h3>
+        <p>Approved refunds are processed directly back to your Safaricom M-Pesa line within 24–48 hours after item inspection.</p>
+    </div>
+
+</div>
+{% endblock %}

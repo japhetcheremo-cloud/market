@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Order History | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'dashboard' %}">Account</a>
+        <span>/</span>
+        <span>My Orders</span>
+    </div>
+
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--cps-black); margin-bottom: 24px;">
+        📦 My Order History ({{ orders.count }})
+    </h1>
+
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm);">
+        {% if orders %}
+            <div style="overflow-x: auto;">
+                <table class="cps-cart-table">
+                    <thead>
+                        <tr>
+                            <th>Order Reference</th>
+                            <th>Order Date</th>
+                            <th>Items</th>
+                            <th>Payment Status</th>
+                            <th>Fulfillment Status</th>
+                            <th>Total Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>
+                                    <strong style="color: var(--cps-black); font-size: 0.95rem;">#{{ order.order_number }}</strong>
+                                    {% if order.tracking_number %}
+                                        <div style="font-size: 0.75rem; color: #64748b;">Waybill: {{ order.tracking_number }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                <td>{{ order.items.count }} items</td>
+                                <td>
+                                    <span class="cps-badge {% if order.payment_status == 'paid' %}cps-badge-green{% elif order.payment_status == 'failed' %}cps-badge-red{% else %}cps-badge-gold{% endif %}">
+                                        {{ order.get_payment_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="cps-badge {% if order.order_status == 'delivered' %}cps-badge-green{% elif order.order_status == 'cancelled' %}cps-badge-red{% else %}cps-badge-gold{% endif %}">
+                                        {{ order.get_order_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong style="color: var(--cps-red); font-size: 1.05rem;">KSh {{ order.total }}</strong>
+                                </td>
+                                <td>
+                                    <a href="{% url 'order_detail' order.order_number %}" class="cps-btn-primary" style="padding: 6px 14px; font-size: 0.8rem;">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px 20px;">
+                <div style="font-size: 3rem; margin-bottom: 10px;">📦</div>
+                <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 6px;">No Orders Found</h3>
+                <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 20px;">You have not placed any orders with Cheremo Promised Shop yet.</p>
+                <a href="{% url 'home' %}" class="cps-btn-primary">Start Shopping Now</a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

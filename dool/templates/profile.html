@@ -1,35 +1,125 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile & Settings | Cheremo Promised Shop{% endblock %}
 
 {% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
 
-<div class="profile-container">
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'dashboard' %}">Account</a>
+        <span>/</span>
+        <span>Profile & Addresses</span>
+    </div>
 
-    <div class="profile-card">
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--cps-black); margin-bottom: 24px;">
+        👤 My Profile & Saved Addresses
+    </h1>
 
-        <div class="profile-avatar">
-            {{ request.user.username|first|upper }}
-        </div>
+    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            
+            <!-- Left: Personal Details Form -->
+            <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
+                    Personal Information
+                </h3>
 
-        <h2>My Profile</h2>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
 
-        <div class="profile-info">
-            <p><strong>Username:</strong> {{ request.user.username }}</p>
+                    <div class="cps-form-grid-2">
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">First Name</label>
+                            <input type="text" name="first_name" value="{{ user.first_name }}" class="cps-form-control">
+                        </div>
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Last Name</label>
+                            <input type="text" name="last_name" value="{{ user.last_name }}" class="cps-form-control">
+                        </div>
+                    </div>
 
-            <p><strong>Email:</strong>
-                {% if request.user.email %}
-                    {{ request.user.email }}
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Email Address</label>
+                        <input type="email" name="email" value="{{ user.email }}" class="cps-form-control" required>
+                    </div>
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Phone Number (M-Pesa / SMS)</label>
+                        {{ form.phone }}
+                    </div>
+
+                    <div class="cps-form-grid-2">
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">County</label>
+                            {{ form.county }}
+                        </div>
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Town / Estate</label>
+                            {{ form.town }}
+                        </div>
+                    </div>
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Primary Delivery Address</label>
+                        {{ form.delivery_address }}
+                    </div>
+
+                    <button type="submit" class="cps-btn-primary" style="padding: 12px 24px; margin-top: 10px;">
+                        Save Profile Changes
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Saved Delivery Addresses List -->
+            <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; color: var(--cps-black);">
+                        Saved Addresses ({{ addresses.count }})
+                    </h3>
+                </div>
+
+                {% if addresses %}
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        {% for addr in addresses %}
+                            <div style="border: 1px solid var(--cps-gray-200); border-radius: 8px; padding: 14px; position: relative;">
+                                {% if addr.is_default %}
+                                    <span class="cps-badge cps-badge-green" style="position: absolute; top: 12px; right: 12px; font-size: 0.72rem;">DEFAULT</span>
+                                {% endif %}
+                                <strong style="font-size: 0.95rem; color: var(--cps-black);">{{ addr.full_name }}</strong>
+                                <div style="font-size: 0.85rem; color: #475569; margin: 4px 0;">
+                                    📞 {{ addr.phone }}<br>
+                                    📍 {{ addr.street_address }}<br>
+                                    {{ addr.town }}, {{ addr.county }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
                 {% else %}
-                    Not provided
+                    <p style="color: #64748b; font-size: 0.9rem;">
+                        No delivery addresses saved yet. Your address will be saved automatically when you place your first order.
+                    </p>
                 {% endif %}
-            </p>
+
+                <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #f1f5f9;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px;">Account Security</h4>
+                    <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 12px;">
+                        Logged in as: <strong>{{ user.username }}</strong>
+                    </p>
+                    <form action="{% url 'logout' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" style="background: none; border: 1px solid #cbd5e1; padding: 8px 18px; border-radius: 6px; font-weight: 600; color: #b91c1c; cursor: pointer;">
+                            Sign Out from Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+
         </div>
-
-        <a href="{% url 'logout' %}" class="logout-btn">
-            Logout
-        </a>
-
     </div>
 
 </div>
-
 {% endblock %}

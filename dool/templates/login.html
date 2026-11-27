@@ -1,39 +1,61 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In | Cheremo Promised Shop{% endblock %}
 
 {% block content %}
+<div class="cps-container" style="padding-top: 40px; padding-bottom: 70px;">
 
-<div class="auth-container">
-
-    <div class="auth-card">
-
-        <h2>Welcome Back</h2>
-        <p>Login to your account</p>
-
-        <a href="#" class="google-btn">
-            Continue with Google
-        </a>
-
-        <div class="divider">
-            <span>OR</span>
+    <div style="max-width: 440px; margin: 0 auto; background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 36px 30px; box-shadow: var(--shadow-md);">
+        
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div class="cps-logo-icon" style="margin: 0 auto 12px; width: 48px; height: 48px; font-size: 1.4rem;">CPS</div>
+            <h1 style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--cps-black); margin-bottom: 6px;">
+                Welcome Back
+            </h1>
+            <p style="color: #64748b; font-size: 0.9rem;">Sign in to your Cheremo Promised Shop account</p>
         </div>
 
-        <form method="POST">
+        {% if form.errors %}
+            <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; margin-bottom: 18px;">
+                Invalid username or password. Please try again.
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next|default:'/shop/' }}">
 
-            {{ form.as_p }}
+            <div class="cps-form-group">
+                <label class="cps-form-label">Username or Email</label>
+                <input type="text" name="username" class="cps-form-control" placeholder="Enter username" required autofocus>
+            </div>
 
-            <button type="submit">
-                Login
+            <div class="cps-form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label class="cps-form-label" style="margin: 0;">Password</label>
+                </div>
+                <input type="password" name="password" class="cps-form-control" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="cps-btn-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 1rem; margin-top: 8px;">
+                Sign In to Shop
             </button>
         </form>
 
-        <div class="auth-footer">
-            Don't have an account?
-            <a href="{% url 'signup' %}">Register</a>
+        <div style="margin: 22px 0; text-align: center; position: relative;">
+            <hr style="border: none; border-top: 1px solid #e2e8f0;">
+            <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: white; padding: 0 12px; font-size: 0.78rem; color: #94a3b8; font-weight: 700;">OR</span>
+        </div>
+
+        <div style="text-align: center; font-size: 0.9rem; color: #475569;">
+            Don't have an account yet? 
+            <a href="{% url 'signup' %}" style="color: var(--cps-red); font-weight: 700;">
+                Create Free Account →
+            </a>
         </div>
 
     </div>
 
 </div>
-
 {% endblock %}

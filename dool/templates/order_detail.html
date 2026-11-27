@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order #{{ order.order_number }} Details | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'my_orders' %}">My Orders</a>
+        <span>/</span>
+        <span>Order #{{ order.order_number }}</span>
+    </div>
+
+    <!-- Header & Actions -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <h1 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--cps-black);">
+                Order #{{ order.order_number }}
+            </h1>
+            <p style="color: #64748b; font-size: 0.88rem;">Placed on {{ order.created_at|date:"F d, Y • h:i A" }}</p>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'track_order' %}?order_number={{ order.order_number }}&phone={{ order.phone }}" class="cps-btn-primary" style="background: var(--cps-black); font-size: 0.88rem; padding: 10px 18px;">
+                📦 Track Package
+            </a>
+            {% if order.can_cancel %}
+                <a href="{% url 'cancel_order' order.order_number %}" onclick="return confirm('Are you sure you want to cancel this order?')" class="cps-btn-primary" style="background: #ef4444; font-size: 0.88rem; padding: 10px 18px;">
+                    ✕ Cancel Order
+                </a>
+            {% endif %}
+            <button onclick="window.print()" class="cps-btn-primary" style="background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; box-shadow: none; font-size: 0.88rem; padding: 10px 18px;">
+                🖨️ Print Receipt
+            </button>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+        <div style="display: grid; grid-template-columns: 1fr 360px; gap: 24px;">
+            
+            <!-- Left: Items & Delivery Details -->
+            <div>
+                
+                <!-- Order Items -->
+                <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; margin-bottom: 16px;">
+                        Ordered Items
+                    </h3>
+                    <table class="cps-cart-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>
+                                        <div class="cps-cart-item-flex">
+                                            {% if item.product_image_url %}
+                                                <img src="{{ item.product_image_url }}" alt="{{ item.product_name }}" class="cps-cart-img">
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ item.product_name }}</strong>
+                                                <div style="font-size: 0.78rem; color: #64748b;">
+                                                    {% if item.color %}Color: {{ item.color }} {% endif %}
+                                                    {% if item.size %}Size: {{ item.size }} {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>KSh {{ item.price }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td><strong style="color: var(--cps-red);">KSh {{ item.subtotal }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Delivery Address & Shipping -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 20px;">
+                        <h4 style="font-weight: 800; font-size: 1rem; margin-bottom: 10px;">Delivery Address</h4>
+                        <div style="font-size: 0.88rem; line-height: 1.6; color: #475569;">
+                            <div>Recipient: <strong>{{ order.full_name }}</strong></div>
+                            <div>Phone: <strong>{{ order.phone }}</strong></div>
+                            <div>Email: {{ order.email }}</div>
+                            <div>Location: {{ order.street_address }}</div>
+                            <div>Town/County: {{ order.town }}, {{ order.county }}</div>
+                        </div>
+                    </div>
+
+                    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 20px;">
+                        <h4 style="font-weight: 800; font-size: 1rem; margin-bottom: 10px;">Shipping & Tracking</h4>
+                        <div style="font-size: 0.88rem; line-height: 1.6; color: #475569;">
+                            <div>Method: <strong>{{ order.get_shipping_method_display }}</strong></div>
+                            <div>Status: <span class="cps-badge {% if order.order_status == 'delivered' %}cps-badge-green{% else %}cps-badge-gold{% endif %}">{{ order.get_order_status_display }}</span></div>
+                            {% if order.tracking_number %}
+                                <div>Tracking / Waybill: <strong style="color: var(--cps-red);">{{ order.tracking_number }}</strong></div>
+                            {% endif %}
+                            {% if order.customer_notes %}
+                                <div style="margin-top: 6px;">Notes: <em>{{ order.customer_notes }}</em></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right: Payment & Breakdown -->
+            <div>
+                <div class="cps-summary-box">
+                    <h3>Payment Summary</h3>
+
+                    <div style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span>Payment Method:</span>
+                            <strong>{{ order.get_payment_method_display }}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Payment Status:</span>
+                            <span class="cps-badge {% if order.payment_status == 'paid' %}cps-badge-green{% else %}cps-badge-gold{% endif %}">
+                                {{ order.get_payment_status_display }}
+                            </span>
+                        </div>
+                        {% if order.mpesa_receipt_number %}
+                            <div style="font-size: 0.8rem; color: #166534; font-weight: 700; margin-top: 6px;">
+                                M-Pesa Receipt: {{ order.mpesa_receipt_number }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cps-summary-row">
+                        <span>Items Subtotal</span>
+                        <span>KSh {{ order.subtotal }}</span>
+                    </div>
+
+                    {% if order.discount_amount > 0 %}
+                        <div class="cps-summary-row" style="color: #16a34a; font-weight: 700;">
+                            <span>Discount</span>
+                            <span>- KSh {{ order.discount_amount }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="cps-summary-row">
+                        <span>Shipping Cost</span>
+                        <span>KSh {{ order.shipping_cost }}</span>
+                    </div>
+
+                    <div class="cps-summary-row total">
+                        <span>Grand Total</span>
+                        <span>KSh {{ order.total }}</span>
+                    </div>
+
+                    {% if order.payment_status != 'paid' and order.order_status != 'cancelled' %}
+                        <div style="margin-top: 20px;">
+                            <a href="{% url 'order_confirmation' order.order_number %}" class="cps-btn-primary" style="width: 100%; justify-content: center; background: #00a859;">
+                                📱 Complete M-Pesa Payment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

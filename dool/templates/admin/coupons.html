@@ -1,0 +1,58 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Coupon & Discount Management{% endblock %}
+
+{% block admin_content %}
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <p style="color: #64748b; font-size: 0.9rem; margin: 0;">Create and manage promotional discount vouchers for customers.</p>
+        <a href="{% url 'admin_coupon_add' %}" class="cps-btn-primary" style="padding: 9px 20px; font-size: 0.9rem;">
+            + Create New Coupon
+        </a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="cps-cart-table">
+            <thead>
+                <tr>
+                    <th>Coupon Code</th>
+                    <th>Discount Type</th>
+                    <th>Discount Value</th>
+                    <th>Min. Order</th>
+                    <th>Usage (Used / Limit)</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in coupons %}
+                    <tr>
+                        <td><strong style="color: var(--cps-red); font-family: monospace; font-size: 1.05rem;">{{ c.code }}</strong></td>
+                        <td>{{ c.get_discount_type_display }}</td>
+                        <td>
+                            <strong>
+                                {% if c.discount_type == 'percentage' %}{{ c.discount_value }}%{% else %}KSh {{ c.discount_value }}{% endif %}
+                            </strong>
+                        </td>
+                        <td>KSh {{ c.minimum_order_amount }}</td>
+                        <td>{{ c.used_count }} / {{ c.usage_limit }}</td>
+                        <td>{{ c.valid_to|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="cps-badge {% if c.is_active %}cps-badge-green{% else %}cps-badge-red{% endif %}">
+                                {% if c.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #64748b; padding: 24px;">No coupons created yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

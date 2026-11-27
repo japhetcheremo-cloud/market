@@ -1,0 +1,50 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Customer Accounts{% endblock %}
+
+{% block admin_content %}
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+    
+    <div style="margin-bottom: 20px;">
+        <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 4px;">
+            Registered Customer Base ({{ customers.count }})
+        </h3>
+        <p style="color: #64748b; font-size: 0.88rem; margin: 0;">View customer details, orders count, and lifetime shopping values.</p>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="cps-cart-table">
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Registered Date</th>
+                    <th>Orders Placed</th>
+                    <th>Total Spent</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                    <tr>
+                        <td><strong>{{ c.get_full_name|default:c.username }}</strong></td>
+                        <td>{{ c.username }}</td>
+                        <td>{{ c.email|default:"Not provided" }}</td>
+                        <td>{{ c.profile.phone|default:"—" }}</td>
+                        <td>{{ c.date_joined|date:"M d, Y" }}</td>
+                        <td><strong style="color: #2563eb;">{{ c.order_count }}</strong></td>
+                        <td><strong style="color: var(--cps-red);">KSh {{ c.total_spent|default:"0.00" }}</strong></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #64748b; padding: 24px;">No registered customers yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

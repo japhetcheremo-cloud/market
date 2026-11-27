@@ -1,0 +1,152 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Manage Order #{{ order.order_number }}{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'admin_orders' %}" style="color: #64748b; font-size: 0.88rem; font-weight: 600;">← Back to All Orders</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+    <div style="display: grid; grid-template-columns: 1fr 380px; gap: 24px;">
+        
+        <!-- Left: Order Items & Delivery -->
+        <div>
+            <!-- Order Items -->
+            <div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+                    Order Items ({{ items.count }})
+                </h3>
+
+                <table class="cps-cart-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>
+                                    <div class="cps-cart-item-flex">
+                                        {% if item.product_image_url %}
+                                            <img src="{{ item.product_image_url }}" alt="{{ item.product_name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px;">
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ item.product_name }}</strong>
+                                            {% if item.color or item.size %}
+                                                <div style="font-size: 0.75rem; color: #64748b;">
+                                                    {% if item.color %}Color: {{ item.color }} {% endif %}
+                                                    {% if item.size %}Size: {{ item.size }} {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>KSh {{ item.price }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td><strong style="color: var(--cps-red);">KSh {{ item.subtotal }}</strong></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Customer & Delivery -->
+            <div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+                    Customer & Delivery Address
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 0.88rem; line-height: 1.6;">
+                    <div>
+                        <div>Customer Name: <strong>{{ order.full_name }}</strong></div>
+                        <div>Phone Number: <strong style="color: #0f172a;">{{ order.phone }}</strong></div>
+                        <div>Email: {{ order.email }}</div>
+                        {% if order.user %}
+                            <div>Registered Username: <strong>{{ order.user.username }}</strong></div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div>County: <strong>{{ order.county }}</strong></div>
+                        <div>Town / Estate: <strong>{{ order.town }}</strong></div>
+                        <div>Street / Landmark: {{ order.street_address }}</div>
+                        <div>Shipping Method: {{ order.get_shipping_method_display }}</div>
+                    </div>
+                </div>
+
+                {% if order.customer_notes %}
+                    <div style="margin-top: 14px; padding: 12px; background: #f8fafc; border-radius: 6px; font-size: 0.85rem;">
+                        <strong>Customer Delivery Notes:</strong> {{ order.customer_notes }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right: Status Update Control Box -->
+        <div>
+            <div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+                    Fulfillment & Status Controls
+                </h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Order Fulfillment Status</label>
+                        <select name="order_status" class="form-select">
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if order.order_status == code %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Payment Status</label>
+                        <select name="payment_status" class="form-select">
+                            {% for code, label in payment_status_choices %}
+                                <option value="{{ code }}" {% if order.payment_status == code %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Waybill / Courier Tracking Number</label>
+                        <input type="text" name="tracking_number" value="{{ order.tracking_number }}" placeholder="e.g. SPEEDAF-KE-982173" class="cps-form-control">
+                    </div>
+
+                    <button type="submit" class="cps-btn-primary" style="width: 100%; justify-content: center; padding: 12px; margin-top: 10px;">
+                        Update Order Status
+                    </button>
+                </form>
+
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9; font-size: 0.85rem; line-height: 1.6;">
+                    <div>Payment Method: <strong>{{ order.get_payment_method_display }}</strong></div>
+                    {% if order.mpesa_receipt_number %}
+                        <div style="color: #16a34a; font-weight: 700;">M-Pesa Receipt: {{ order.mpesa_receipt_number }}</div>
+                    {% endif %}
+                    <div>Subtotal: KSh {{ order.subtotal }}</div>
+                    <div>Shipping: KSh {{ order.shipping_cost }}</div>
+                    {% if order.discount_amount > 0 %}<div>Discount: -KSh {{ order.discount_amount }}</div>{% endif %}
+                    <div style="font-size: 1.1rem; font-weight: 800; color: var(--cps-red); margin-top: 6px;">Total: KSh {{ order.total }}</div>
+                </div>
+
+                <div style="margin-top: 18px;">
+                    <a href="https://wa.me/{{ order.phone|cut:'+' }}?text=Hello%20{{ order.full_name|urlencode }},%20this%20is%20Cheremo%20Promised%20Shop%20regarding%20your%20Order%20{{ order.order_number }}" target="_blank" class="cps-btn-whatsapp-direct" style="justify-content: center; padding: 10px; font-size: 0.88rem;">
+                        💬 WhatsApp Customer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,149 +1,187 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Shopping Cart | Cheremo Promised Shop{% endblock %}
+
 {% block content %}
+<div class="cps-container" style="padding-top: 20px; padding-bottom: 50px;">
 
-<section class="cart-page">
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>Shopping Cart</span>
+    </div>
 
-    <h1>🛒 My Shopping Cart</h1>
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--cps-black); margin-bottom: 24px;">
+        🛒 Shopping Cart ({{ cart_items.count }} items)
+    </h1>
 
     {% if cart_items %}
+        <div class="cps-cart-grid">
+            
+            <!-- Items Table Area -->
+            <div class="cps-card-table-wrapper">
+                
+                <!-- Free Shipping Progress Notice -->
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 20px;">
+                    {% if amount_to_free_shipping > 0 %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                            <span style="font-size: 0.88rem; font-weight: 700; color: #166534;">
+                                🚚 Add <strong>KSh {{ amount_to_free_shipping }}</strong> more to unlock FREE Delivery in Nairobi!
+                            </span>
+                            <span style="font-size: 0.8rem; font-weight: 700; color: #15803d;">Free above KSh {{ free_delivery_threshold }}</span>
+                        </div>
+                    {% else %}
+                        <div style="font-size: 0.88rem; font-weight: 700; color: #166534; display: flex; align-items: center; gap: 8px;">
+                            <span>🎉</span>
+                            <span>Congratulations! You have qualified for <strong>FREE Delivery</strong> in Nairobi!</span>
+                        </div>
+                    {% endif %}
+                </div>
 
-    <table class="cart-table">
+                <div style="overflow-x: auto;">
+                    <table class="cps-cart-table">
+                        <thead>
+                            <tr>
+                                <th>Product Details</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                                <tr>
+                                    <td>
+                                        <div class="cps-cart-item-flex">
+                                            {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cps-cart-img">
+                                            {% endif %}
+                                            <div>
+                                                <a href="{% url 'product_detail' item.product.id %}" style="font-weight: 700; color: var(--cps-black); font-size: 0.95rem; display: block; margin-bottom: 4px;">
+                                                    {{ item.product.name }}
+                                                </a>
+                                                <div style="font-size: 0.8rem; color: #64748b;">
+                                                    {% if item.color %}<span>Color: <strong>{{ item.color }}</strong></span>{% endif %}
+                                                    {% if item.size %}<span> | Size: <strong>{{ item.size }}</strong></span>{% endif %}
+                                                </div>
+                                                <div style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-top: 2px;">
+                                                    ✓ In Stock ({{ item.product.stock }} available)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong style="color: var(--cps-black);">KSh {{ item.product.price }}</strong>
+                                        {% if item.product.original_price %}
+                                            <div style="font-size: 0.78rem; color: #94a3b8; text-decoration: line-through;">
+                                                KSh {{ item.product.original_price }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="cps-qty-selector">
+                                            <a href="{% url 'decrease_quantity' item.id %}" class="cps-qty-btn" style="text-decoration:none;">−</a>
+                                            <span style="width: 40px; text-align: center; font-weight: 700; font-size: 0.9rem;">{{ item.quantity }}</span>
+                                            <a href="{% url 'increase_quantity' item.id %}" class="cps-qty-btn" style="text-decoration:none;">+</a>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong style="color: var(--cps-red); font-size: 1.05rem;">KSh {{ item.subtotal }}</strong>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'remove_from_cart' item.id %}" style="color: #ef4444; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;" title="Remove from cart">
+                                            🗑 Remove
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
 
-        <thead>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 14px; border-top: 1px solid #f1f5f9;">
+                    <a href="{% url 'catalog' %}" style="color: var(--cps-black); font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+                        ← Continue Shopping
+                    </a>
+                </div>
 
-            <tr>
+            </div>
 
-                <th>Image</th>
-                <th>Product</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
+            <!-- Summary & Coupon Sidebar -->
+            <div>
+                <div class="cps-summary-box">
+                    <h3>Order Summary</h3>
 
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-            {% for item in cart_items %}
-
-            <tr>
-
-                <td>
-
-                    <img src="{{ item.product.image.url }}"
-                         alt="{{ item.product.name }}">
-
-                </td>
-
-                <td>
-
-                    <h3>{{ item.product.name }}</h3>
-
-                    <p>{{ item.product.description|truncatewords:10 }}</p>
-
-                </td>
-
-                <td>
-
-                    <strong>KSh {{ item.product.price }}</strong>
-
-                </td>
-
-                <td>
-
-                    <div class="quantity-controls">
-
-                        <a href="{% url 'decrease_quantity' item.id %}">
-                            <button class="quantity-btn">−</button>
-                        </a>
-
-                        <span class="quantity-number">
-
-                            {{ item.quantity }}
-
-                        </span>
-
-                        <a href="{% url 'increase_quantity' item.id %}">
-                            <button class="quantity-btn">+</button>
-                        </a>
-
+                    <div class="cps-summary-row">
+                        <span>Items Subtotal</span>
+                        <span>KSh {{ subtotal }}</span>
                     </div>
 
-                </td>
+                    {% if discount_amount > 0 %}
+                        <div class="cps-summary-row" style="color: #16a34a; font-weight: 700;">
+                            <span>Discount ({{ coupon.code }})</span>
+                            <span>- KSh {{ discount_amount }}</span>
+                        </div>
+                    {% endif %}
 
-                <td>
+                    <div class="cps-summary-row">
+                        <span>Estimated Shipping</span>
+                        <span>{% if shipping_cost == 0 %}<strong style="color: #16a34a;">FREE</strong>{% else %}KSh {{ shipping_cost }}{% endif %}</span>
+                    </div>
 
-                    <h3>KSh {{ item.subtotal }}</h3>
+                    <div class="cps-summary-row total">
+                        <span>Total Amount</span>
+                        <span>KSh {{ total }}</span>
+                    </div>
 
-                    <br>
+                    <!-- Coupon Code Form -->
+                    <div style="margin: 20px 0; padding-top: 16px; border-top: 1px solid #f1f5f9;">
+                        {% if coupon %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: #f0fdf4; padding: 10px 14px; border-radius: 6px; border: 1px solid #bbf7d0;">
+                                <span style="font-weight: 700; font-size: 0.85rem; color: #166534;">Coupon Applied: {{ coupon.code }}</span>
+                                <a href="{% url 'remove_coupon' %}" style="color: #dc2626; font-size: 0.8rem; font-weight: 700;">Remove</a>
+                            </div>
+                        {% else %}
+                            <form action="{% url 'apply_coupon' %}" method="POST" style="display: flex; gap: 6px;">
+                                {% csrf_token %}
+                                <input type="text" name="coupon_code" placeholder="Enter coupon code" required class="cps-form-control" style="padding: 8px 12px; font-size: 0.85rem;">
+                                <button type="submit" class="cps-btn-primary" style="padding: 8px 16px; font-size: 0.85rem; white-space: nowrap;">
+                                    Apply
+                                </button>
+                            </form>
+                            <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: 4px;">Try code <strong>WELCOME10</strong> for 10% off!</small>
+                        {% endif %}
+                    </div>
 
-                    <a href="{% url 'remove_from_cart' item.id %}">
-
-                        <button class="remove-btn">
-
-                            🗑 Remove
-
-                        </button>
-
+                    <!-- Checkout Button -->
+                    <a href="{% url 'checkout' %}" class="cps-btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem; border-radius: var(--radius-md);">
+                        Proceed to Checkout (KSh {{ total }}) →
                     </a>
 
-                </td>
-
-            </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
-    <div class="cart-total">
-
-        <div>
-
-            <h2>Total: KSh {{ total }}</h2>
-
-            <p>{{ cart_items|length }} Item{{ cart_items|length|pluralize }} in your cart</p>
+                    <!-- Security badges -->
+                    <div style="margin-top: 20px; text-align: center; font-size: 0.78rem; color: #64748b;">
+                        🔒 Safe & Secure 256-Bit SSL Checkout<br>
+                        M-Pesa STK Push Verified Gateway
+                    </div>
+                </div>
+            </div>
 
         </div>
-
-        <a href="{% url 'checkout' %}">
-
-    <button class="checkout-btn">
-
-        💳 Proceed to Checkout
-
-    </button>
-
-</a>
-
-    </div>
-
     {% else %}
-
-    <div class="empty-cart">
-
-        <h2>🛒 Your cart is empty</h2>
-
-        <p>You haven't added any products yet.</p>
-
-        <a href="{% url 'home' %}">
-
-            <button>
-
-                Continue Shopping
-
-            </button>
-
-        </a>
-
-    </div>
-
+        <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 60px 20px; text-align: center; max-width: 600px; margin: 0 auto;">
+            <div style="font-size: 4rem; margin-bottom: 14px;">🛒</div>
+            <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--cps-black); margin-bottom: 8px;">Your shopping cart is empty</h2>
+            <p style="color: #64748b; margin-bottom: 24px; font-size: 0.95rem;">
+                Explore top quality cereals, phones, electronics, fashion, and shoes at wholesale prices.
+            </p>
+            <a href="{% url 'home' %}" class="cps-btn-primary" style="padding: 12px 30px; font-size: 1rem;">
+                Start Shopping Now →
+            </a>
+        </div>
     {% endif %}
 
-</section>
-
+</div>
 {% endblock %}

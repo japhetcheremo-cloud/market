@@ -1,121 +1,265 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Checkout & Secure Payment | Cheremo Promised Shop{% endblock %}
+
 {% block content %}
+<div class="cps-container" style="padding-top: 20px; padding-bottom: 50px;">
 
-<section class="checkout-page">
+    <!-- Breadcrumb -->
+    <div class="cps-breadcrumbs">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'cart' %}">Cart</a>
+        <span>/</span>
+        <span>Secure Checkout</span>
+    </div>
 
-    <h1>💳 Checkout</h1>
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--cps-black); margin-bottom: 24px;">
+        🔒 Secure Checkout
+    </h1>
 
-    <div class="checkout-container">
+    <form method="POST" action="{% url 'checkout' %}" id="checkout-form">
+        {% csrf_token %}
 
-        <!-- ORDER SUMMARY -->
+        <div class="cps-checkout-grid">
+            
+            <!-- Left Side: Delivery & Payment Details -->
+            <div>
 
-        <div class="checkout-summary">
+                <!-- Saved Addresses Quick Pick if available -->
+                {% if saved_addresses %}
+                    <div class="cps-checkout-block">
+                        <h3>📍 Saved Delivery Addresses</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px;">
+                            {% for addr in saved_addresses %}
+                                <div class="cps-radio-card address-choice-card" onclick="fillAddress('{{ addr.full_name }}', '{{ addr.phone }}', '{{ addr.county }}', '{{ addr.town }}', '{{ addr.street_address|escapejs }}')">
+                                    <div>
+                                        <strong>{{ addr.full_name }}</strong>
+                                        <div style="font-size: 0.82rem; color: #64748b;">{{ addr.phone }}</div>
+                                        <div style="font-size: 0.8rem; color: #475569; margin-top: 4px;">{{ addr.town }}, {{ addr.county }}</div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
 
-            <h2>Your Order</h2>
+                <!-- Customer Details Block -->
+                <div class="cps-checkout-block">
+                    <h3>1. Delivery Information</h3>
+                    
+                    <div class="cps-form-grid-2">
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Full Name *</label>
+                            {{ form.full_name }}
+                        </div>
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Phone Number (For Delivery Driver) *</label>
+                            {{ form.phone }}
+                        </div>
+                    </div>
 
-            {% for item in cart_items %}
+                    <div class="cps-form-grid-2">
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Email Address *</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">County / Region *</label>
+                            {{ form.county }}
+                        </div>
+                    </div>
 
-            <div class="checkout-item">
+                    <div class="cps-form-grid-2">
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Town / Estate *</label>
+                            {{ form.town }}
+                        </div>
+                        <div class="cps-form-group">
+                            <label class="cps-form-label">Street / Apartment / Landmark *</label>
+                            {{ form.street_address }}
+                        </div>
+                    </div>
 
-                <img
-                    src="{{ item.product.image.url }}"
-                    alt="{{ item.product.name }}"
-                >
+                    <div class="cps-form-group">
+                        <label class="cps-form-label">Special Delivery Notes (Optional)</label>
+                        {{ form.customer_notes }}
+                    </div>
+                </div>
 
-                <div>
+                <!-- Shipping Method Block -->
+                <div class="cps-checkout-block">
+                    <h3>2. Choose Shipping Method</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <label class="cps-radio-card" style="cursor: pointer;">
+                            <input type="radio" name="shipping_method" value="standard" checked style="accent-color: var(--cps-red);">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <strong>Standard Delivery (2-3 Days)</strong>
+                                    <span style="font-weight: 700; color: #16a34a;">{% if subtotal >= 3000 %}FREE{% else %}KSh 250{% endif %}</span>
+                                </div>
+                                <div style="font-size: 0.8rem; color: #64748b;">Delivered directly to your door in Nairobi or regional drop centers.</div>
+                            </div>
+                        </label>
 
-                    <h3>{{ item.product.name }}</h3>
+                        <label class="cps-radio-card" style="cursor: pointer;">
+                            <input type="radio" name="shipping_method" value="express" style="accent-color: var(--cps-red);">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <strong>Express Nairobi Priority (Same Day / 24 Hours)</strong>
+                                    <span style="font-weight: 700;">KSh 450</span>
+                                </div>
+                                <div style="font-size: 0.8rem; color: #64748b;">Dedicated dispatch rider for immediate order processing in Nairobi.</div>
+                            </div>
+                        </label>
 
-                    <p>
-                        Quantity: {{ item.quantity }}
-                    </p>
+                        <label class="cps-radio-card" style="cursor: pointer;">
+                            <input type="radio" name="shipping_method" value="pickup" style="accent-color: var(--cps-red);">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <strong>Self Pickup Station (Nairobi CBD)</strong>
+                                    <span style="font-weight: 700; color: #16a34a;">FREE</span>
+                                </div>
+                                <div style="font-size: 0.8rem; color: #64748b;">Pick up from our Tom Mboya Street fulfillment station.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
 
-                    <p>
-                        Price: KSh {{ item.product.price }}
-                    </p>
+                <!-- Payment Method Block -->
+                <div class="cps-checkout-block">
+                    <h3>3. Payment Method</h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        
+                        <!-- M-Pesa STK Push -->
+                        <div class="cps-radio-card active" style="border-color: #00a859; background: #f0fdf4;">
+                            <input type="radio" name="payment_method" value="mpesa" checked id="pay-mpesa" style="accent-color: #00a859;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <strong style="color: #065f46; font-size: 1rem;">📱 Safaricom M-Pesa (STK Push)</strong>
+                                    <span class="cps-badge mpesa" style="background:#00a859; color:white;">RECOMMENDED</span>
+                                </div>
+                                <div style="font-size: 0.82rem; color: #047857; margin-top: 4px;">
+                                    Enter your Safaricom number. You will receive an instant PIN prompt on your phone.
+                                </div>
+                                <div style="margin-top: 10px;">
+                                    <label style="font-size: 0.82rem; font-weight: 700; color: #065f46; display: block; margin-bottom: 4px;">
+                                        M-Pesa Phone Number:
+                                    </label>
+                                    <input 
+                                        type="tel" 
+                                        name="mpesa_phone" 
+                                        id="id_mpesa_phone"
+                                        placeholder="07XXXXXXXX or 01XXXXXXXX" 
+                                        value="{{ form.phone.value|default:'' }}"
+                                        class="cps-form-control" 
+                                        style="max-width: 320px; border-color: #00a859; font-weight: 700; font-size: 1rem;"
+                                    >
+                                </div>
+                            </div>
+                        </div>
 
-                    <strong>
-                        Subtotal: KSh {{ item.subtotal }}
-                    </strong>
+                        <!-- Card Gateway -->
+                        <div class="cps-radio-card">
+                            <input type="radio" name="payment_method" value="card" id="pay-card" style="accent-color: var(--cps-red);">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <strong>💳 Credit / Debit Card (Visa & Mastercard)</strong>
+                                    <span style="font-size: 0.8rem; color: #64748b;">Secure Gateway</span>
+                                </div>
+                                <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+                                    Pay securely using local or international Visa and Mastercard bank cards.
+                                </div>
+                            </div>
+                        </div>
 
+                        <!-- Pay on Delivery -->
+                        <div class="cps-radio-card">
+                            <input type="radio" name="payment_method" value="cod" id="pay-cod" style="accent-color: var(--cps-red);">
+                            <div style="flex: 1;">
+                                <strong>💵 Cash / Pay on Delivery</strong>
+                                <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+                                    Available for Nairobi CBD and select residential pickup points.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
 
             </div>
 
-            {% endfor %}
+            <!-- Right Side: Order Summary -->
+            <div>
+                <div class="cps-summary-box" style="position: sticky; top: 90px;">
+                    <h3>Order Items ({{ cart_items.count }})</h3>
 
-            <div class="checkout-total">
+                    <div style="max-height: 280px; overflow-y: auto; margin-bottom: 16px; padding-right: 6px;">
+                        {% for item in cart_items %}
+                            <div style="display: flex; gap: 12px; margin-bottom: 12px; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                {% endif %}
+                                <div style="flex: 1; font-size: 0.85rem;">
+                                    <div style="font-weight: 700; color: var(--cps-black);">{{ item.product.name }}</div>
+                                    <div style="color: #64748b; font-size: 0.78rem;">Qty: {{ item.quantity }} × KSh {{ item.product.price }}</div>
+                                </div>
+                                <div style="font-weight: 800; color: var(--cps-red); font-size: 0.9rem;">
+                                    KSh {{ item.subtotal }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
 
-                <h2>
-                    Total: KSh {{ total }}
-                </h2>
+                    <div class="cps-summary-row">
+                        <span>Items Subtotal</span>
+                        <span>KSh {{ subtotal }}</span>
+                    </div>
 
+                    {% if discount_amount > 0 %}
+                        <div class="cps-summary-row" style="color: #16a34a; font-weight: 700;">
+                            <span>Promo Discount</span>
+                            <span>- KSh {{ discount_amount }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="cps-summary-row">
+                        <span>Shipping Cost</span>
+                        <span id="summary-shipping">{% if shipping_cost == 0 %}<strong style="color: #16a34a;">FREE</strong>{% else %}KSh {{ shipping_cost }}{% endif %}</span>
+                    </div>
+
+                    <div class="cps-summary-row total">
+                        <span>Order Total</span>
+                        <span id="summary-total">KSh {{ total }}</span>
+                    </div>
+
+                    <button type="submit" class="cps-btn-primary" style="width: 100%; justify-content: center; padding: 15px; font-size: 1.05rem; margin-top: 18px; border-radius: var(--radius-md);">
+                        Confirm & Place Order →
+                    </button>
+
+                    <div style="margin-top: 16px; font-size: 0.78rem; color: #64748b; line-height: 1.4; text-align: center;">
+                        By clicking Place Order, you agree to Cheremo Promised Shop's Terms of Service and 7-day return guarantee.
+                    </div>
+                </div>
             </div>
 
         </div>
+    </form>
 
+</div>
 
-        <!-- CUSTOMER DETAILS -->
-
-        <div class="checkout-form">
-
-            <h2>Customer Details</h2>
-
-            <form method="POST">
-
-                {% csrf_token %}
-
-                <label>
-                    Full Name
-                </label>
-
-                <input
-                    type="text"
-                    name="name"
-                    placeholder="Enter your full name"
-                    required
-                >
-
-
-                <label>
-                    Phone Number
-                </label>
-
-                <input
-                    type="tel"
-                    name="phone"
-                    placeholder="07XXXXXXXX"
-                    required
-                >
-
-
-                <label>
-                    Delivery Location
-                </label>
-
-                <input
-                    type="text"
-                    name="location"
-                    placeholder="Enter your delivery location"
-                    required
-                >
-
-
-                <button
-                    type="submit"
-                    class="checkout-submit"
-                >
-                    📱 Place Order via WhatsApp
-                </button>
-
-            </form>
-
-        </div>
-
-    </div>
-
-</section>
-
+<script>
+function fillAddress(name, phone, county, town, street) {
+    document.querySelector('input[name="full_name"]').value = name;
+    document.querySelector('input[name="phone"]').value = phone;
+    document.querySelector('input[name="county"]').value = county;
+    document.querySelector('input[name="town"]').value = town;
+    document.querySelector('textarea[name="street_address"]').value = street;
+    const mpesaInput = document.getElementById('id_mpesa_phone');
+    if (mpesaInput) {
+        mpesaInput.value = phone;
+    }
+}
+</script>
 {% endblock %}

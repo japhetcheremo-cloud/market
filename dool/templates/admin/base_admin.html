@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Merchant Admin Center | Cheremo Promised Shop{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'marketplace.css' %}">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <style>
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+            background: #f8fafc;
+        }
+        @media (max-width: 991px) {
+            .admin-layout {
+                grid-template-columns: 1fr;
+            }
+            .admin-sidebar {
+                display: none;
+            }
+        }
+        .admin-sidebar {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+        .admin-nav-item:hover, .admin-nav-item.active {
+            background: rgba(198, 40, 40, 0.2);
+            color: #fca5a5;
+        }
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .admin-content {
+            padding: 28px;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="admin-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 30px; padding: 0 8px;">
+                <div class="cps-logo-icon" style="width: 36px; height: 36px; font-size: 1.1rem;">CPS</div>
+                <div>
+                    <strong style="color: white; font-size: 1.05rem; display: block; line-height: 1.2;">CHEREMO ADMIN</strong>
+                    <span style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase;">Merchant Center</span>
+                </div>
+            </div>
+
+            <nav style="flex: 1;">
+                <a href="{% url 'admin_dashboard' %}" class="admin-nav-item">
+                    <span>📊</span> <span>Overview</span>
+                </a>
+                <a href="{% url 'admin_orders' %}" class="admin-nav-item">
+                    <span>📦</span> <span>Orders</span>
+                </a>
+                <a href="{% url 'admin_products' %}" class="admin-nav-item">
+                    <span>🏷️</span> <span>Products</span>
+                </a>
+                <a href="{% url 'admin_categories' %}" class="admin-nav-item">
+                    <span>📂</span> <span>Categories</span>
+                </a>
+                <a href="{% url 'admin_inventory' %}" class="admin-nav-item">
+                    <span>📉</span> <span>Inventory & Stock</span>
+                </a>
+                <a href="{% url 'admin_customers' %}" class="admin-nav-item">
+                    <span>👥</span> <span>Customers</span>
+                </a>
+                <a href="{% url 'admin_coupons' %}" class="admin-nav-item">
+                    <span>🎟️</span> <span>Coupons & Deals</span>
+                </a>
+                <a href="{% url 'admin_banners' %}" class="admin-nav-item">
+                    <span>🖼️</span> <span>Hero Banners</span>
+                </a>
+                <a href="{% url 'admin_settings' %}" class="admin-nav-item">
+                    <span>⚙️</span> <span>M-Pesa & Settings</span>
+                </a>
+            </nav>
+
+            <div style="border-top: 1px solid #1e293b; padding-top: 16px; margin-top: 20px;">
+                <a href="{% url 'home' %}" class="admin-nav-item" style="color: #38bdf8;">
+                    <span>🏪</span> <span>View Public Store</span>
+                </a>
+                <form action="{% url 'logout' %}" method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="admin-nav-item" style="width: 100%; background: none; border: none; cursor: pointer; color: #f87171;">
+                        <span>🚪</span> <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main>
+            <header class="admin-header">
+                <div>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: #0f172a;">
+                        {% block page_title %}Merchant Dashboard{% endblock %}
+                    </h2>
+                </div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <span style="font-size: 0.88rem; color: #475569;">
+                        Admin: <strong>{{ user.username }}</strong>
+                    </span>
+                    <a href="{% url 'home' %}" class="cps-btn-primary" style="padding: 7px 16px; font-size: 0.82rem; background: var(--cps-black);">
+                        Live Store ↗
+                    </a>
+                </div>
+            </header>
+
+            {% if messages %}
+                <div style="padding: 16px 28px 0;">
+                    {% for message in messages %}
+                        <div class="cps-alert cps-alert-{{ message.tags }}">
+                            <span>{{ message }}</span>
+                            <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer;">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="admin-content">
+                {% block admin_content %}{% endblock %}
+            </div>
+        </main>
+
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

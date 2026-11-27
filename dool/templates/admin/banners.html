@@ -1,0 +1,60 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Hero Banner Management{% endblock %}
+
+{% block admin_content %}
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <p style="color: #64748b; font-size: 0.9rem; margin: 0;">Manage high-impact homepage promo sliders and promotional campaigns.</p>
+        <a href="{% url 'admin_banner_add' %}" class="cps-btn-primary" style="padding: 9px 20px; font-size: 0.9rem;">
+            + Add New Banner
+        </a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="cps-cart-table">
+            <thead>
+                <tr>
+                    <th>Preview</th>
+                    <th>Banner Title</th>
+                    <th>Subtitle</th>
+                    <th>Badge</th>
+                    <th>Link Target</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in banners %}
+                    <tr>
+                        <td>
+                            {% if b.image %}
+                                <img src="{{ b.image.url }}" alt="{{ b.title }}" style="width: 80px; height: 45px; object-fit: cover; border-radius: 4px;">
+                            {% else %}
+                                <div style="width: 80px; height: 45px; background: {{ b.background_color }}; border-radius: 4px;"></div>
+                            {% endif %}
+                        </td>
+                        <td><strong style="color: #0f172a;">{{ b.title }}</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">{{ b.subtitle|truncatewords:8 }}</td>
+                        <td><span class="cps-badge cps-badge-gold">{{ b.badge|default:"PROMO" }}</span></td>
+                        <td><a href="{{ b.link }}" target="_blank" style="color: #2563eb; font-size: 0.82rem;">{{ b.link }}</a></td>
+                        <td>{{ b.order }}</td>
+                        <td>
+                            <span class="cps-badge {% if b.is_active %}cps-badge-green{% else %}cps-badge-red{% endif %}">
+                                {% if b.is_active %}Active{% else %}Hidden{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #64748b; padding: 24px;">No hero banners configured yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

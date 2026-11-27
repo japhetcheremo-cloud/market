@@ -1,0 +1,98 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Store & M-Pesa Settings{% endblock %}
+
+{% block admin_content %}
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 28px; max-width: 800px; box-shadow: var(--shadow-sm);">
+    
+    <div style="margin-bottom: 24px; border-bottom: 1px solid #f1f5f9; padding-bottom: 14px;">
+        <h3 style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 4px;">
+            General Marketplace & Safaricom Daraja Configuration
+        </h3>
+        <p style="color: #64748b; font-size: 0.88rem; margin: 0;">Configure your business contact details, top announcement bar, and live or sandbox Safaricom M-Pesa STK credentials.</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <h4 style="font-weight: 800; font-size: 1rem; color: var(--cps-black); margin-bottom: 14px; border-left: 3px solid var(--cps-red); padding-left: 8px;">
+            1. Brand & Contact Information
+        </h4>
+
+        <div class="cps-form-grid-2">
+            <div class="cps-form-group">
+                <label class="cps-form-label">Store Brand Name</label>
+                {{ form.site_name }}
+            </div>
+            <div class="cps-form-group">
+                <label class="cps-form-label">Support Email</label>
+                {{ form.email }}
+            </div>
+        </div>
+
+        <div class="cps-form-grid-2">
+            <div class="cps-form-group">
+                <label class="cps-form-label">Customer Support Phone</label>
+                {{ form.phone }}
+            </div>
+            <div class="cps-form-group">
+                <label class="cps-form-label">WhatsApp Number (e.g. 2547XXXXXXXX)</label>
+                {{ form.whatsapp_number }}
+            </div>
+        </div>
+
+        <div class="cps-form-group">
+            <label class="cps-form-label">Physical Fulfillment Address (Kenya)</label>
+            {{ form.address }}
+        </div>
+
+        <div class="cps-form-group">
+            <label class="cps-form-label">Top Promotional Announcement Bar</label>
+            {{ form.announcement_bar }}
+        </div>
+
+        <h4 style="font-weight: 800; font-size: 1rem; color: #065f46; margin: 28px 0 14px; border-left: 3px solid #059669; padding-left: 8px;">
+            2. Safaricom M-Pesa STK Push Gateway (Daraja API)
+        </h4>
+
+        <div class="cps-form-grid-2">
+            <div class="cps-form-group">
+                <label class="cps-form-label">Daraja Environment</label>
+                {{ form.mpesa_env }}
+            </div>
+            <div class="cps-form-group">
+                <label class="cps-form-label">Business Shortcode (Paybill / Till)</label>
+                {{ form.mpesa_business_shortcode }}
+            </div>
+        </div>
+
+        <div class="cps-form-group">
+            <label class="cps-form-label">Online Passkey (Lipa na M-Pesa Online)</label>
+            {{ form.mpesa_passkey }}
+        </div>
+
+        <div class="cps-form-grid-2">
+            <div class="cps-form-group">
+                <label class="cps-form-label">Daraja Consumer Key</label>
+                {{ form.mpesa_consumer_key }}
+            </div>
+            <div class="cps-form-group">
+                <label class="cps-form-label">Daraja Consumer Secret</label>
+                {{ form.mpesa_consumer_secret }}
+            </div>
+        </div>
+
+        <div class="cps-form-group">
+            <label class="cps-form-label">M-Pesa Webhook Callback URL</label>
+            {{ form.mpesa_callback_url }}
+            <small style="color: #64748b; font-size: 0.78rem;">Safaricom sends payment verification notices to this endpoint upon customer PIN entry.</small>
+        </div>
+
+        <button type="submit" class="cps-btn-primary" style="padding: 13px 32px; font-size: 1rem; margin-top: 14px;">
+            Save All Settings
+        </button>
+    </form>
+
+</div>
+{% endblock %}

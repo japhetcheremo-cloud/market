@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmation #{{ order.order_number }} | Cheremo Promised Shop{% endblock %}
+
+{% block content %}
+<div class="cps-container" style="padding-top: 24px; padding-bottom: 60px;">
+
+    <!-- Success Header -->
+    <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 36px 24px; text-align: center; margin-bottom: 28px; box-shadow: var(--shadow-sm);">
+        <div style="width: 64px; height: 64px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 16px;">
+            ✓
+        </div>
+        <h1 style="font-family: var(--font-heading); font-size: 2rem; font-weight: 800; color: var(--cps-black); margin-bottom: 8px;">
+            Order Placed Successfully!
+        </h1>
+        <p style="color: #64748b; font-size: 1rem; max-width: 600px; margin: 0 auto 14px;">
+            Thank you for shopping with Cheremo Promised Shop. Your order reference is:
+        </p>
+        <div style="display: inline-block; background: #f8fafc; border: 2px dashed #cbd5e1; padding: 10px 24px; border-radius: 8px; font-family: monospace; font-size: 1.25rem; font-weight: 800; color: var(--cps-red);">
+            {{ order.order_number }}
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+        <div style="display: grid; grid-template-columns: 1fr 380px; gap: 24px;">
+            
+            <!-- Left: Order Details & Payment Section -->
+            <div>
+
+                <!-- PAYMENT STATUS & SAFARICOM M-PESA STK BLOCK -->
+                <div style="background: white; border: 2px solid {% if order.payment_status == 'paid' %}#16a34a{% else %}#00a859{% endif %}; border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <h3 style="font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; color: var(--cps-black);">
+                            💳 Payment Status
+                        </h3>
+                        {% if order.payment_status == 'paid' %}
+                            <span class="cps-badge cps-badge-green" style="font-size: 0.9rem; padding: 6px 14px;">
+                                ✓ PAID (Receipt: {{ order.mpesa_receipt_number }})
+                            </span>
+                        {% else %}
+                            <span class="cps-badge cps-badge-gold" id="payment-badge" style="font-size: 0.9rem; padding: 6px 14px;">
+                                Awaiting Payment
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if order.payment_status == 'paid' %}
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; color: #166534;">
+                            <strong style="display: block; font-size: 1rem; margin-bottom: 4px;">Payment Received!</strong>
+                            Your payment of <strong>KSh {{ order.total }}</strong> has been verified. Your order is now being processed by our dispatch team.
+                        </div>
+                    {% else %}
+                        <!-- M-Pesa STK Push Gateway Section -->
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <span style="font-size: 1.8rem;">📱</span>
+                                <div>
+                                    <h4 style="font-size: 1.05rem; font-weight: 800; color: #065f46;">Lipa na M-Pesa (STK Push)</h4>
+                                    <p style="font-size: 0.82rem; color: #047857;">Enter your PIN on your phone when prompted to complete the transaction.</p>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; margin: 14px 0;">
+                                <input 
+                                    type="tel" 
+                                    id="stk-phone-input" 
+                                    value="{{ order.mpesa_phone|default:order.phone }}" 
+                                    placeholder="07XXXXXXXX" 
+                                    class="cps-form-control" 
+                                    style="max-width: 250px; font-weight: 700; border-color: #059669;"
+                                >
+                                <button type="button" id="trigger-stk-btn" class="cps-btn-primary" style="background: #00a859; font-weight: 700;">
+                                    Send STK Prompt (KSh {{ order.total }})
+                                </button>
+                            </div>
+
+                            <div id="stk-status-alert" style="display: none; padding: 12px; border-radius: 6px; font-size: 0.88rem; font-weight: 600; margin-top: 10px;"></div>
+
+                            <!-- Manual Fallback Instructions -->
+                            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed #86efac; font-size: 0.82rem; color: #065f46;">
+                                <strong style="display: block; margin-bottom: 4px;">Manual M-Pesa Paybill Option:</strong>
+                                1. Go to M-Pesa → Lipa na M-Pesa → Paybill<br>
+                                2. Business No: <strong>{{ settings.mpesa_business_shortcode|default:"247247" }}</strong><br>
+                                3. Account No: <strong>{{ order.order_number }}</strong><br>
+                                4. Amount: <strong>KSh {{ order.total }}</strong>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Order Items Table -->
+                <div style="background: white; border: 1px solid var(--cps-gray-200); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; margin-bottom: 16px;">
+                        Items in Your Order
+                    </h3>
+
+                    <table class="cps-cart-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Price</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>
+                                        <div class="cps-cart-item-flex">
+                                            {% if item.product_image_url %}
+                                                <img src="{{ item.product_image_url }}" alt="{{ item.product_name }}" class="cps-cart-img">
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ item.product_name }}</strong>
+                                                <div style="font-size: 0.78rem; color: #64748b;">
+                                                    {% if item.color %}Color: {{ item.color }} {% endif %}
+                                                    {% if item.size %}Size: {{ item.size }} {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>KSh {{ item.price }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td><strong style="color: var(--cps-red);">KSh {{ item.subtotal }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- WhatsApp Follow-Up Button -->
+                <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                    <a href="{{ wa_link }}" target="_blank" rel="noopener noreferrer" class="cps-btn-whatsapp-direct" style="flex: 1; min-width: 240px; justify-content: center; padding: 13px;">
+                        <span>💬 Confirm Order on WhatsApp</span>
+                    </a>
+                    <a href="{% url 'track_order' %}?order_number={{ order.order_number }}&phone={{ order.phone }}" class="cps-btn-primary" style="background: var(--cps-black); flex: 1; min-width: 200px; justify-content: center; padding: 13px;">
+                        <span>📦 Track Live Status</span>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Right: Delivery & Receipt Summary -->
+            <div>
+                <div class="cps-summary-box">
+                    <h3>Delivery Summary</h3>
+
+                    <div style="font-size: 0.88rem; line-height: 1.6; color: var(--cps-slate-700); margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9;">
+                        <div><strong>Recipient:</strong> {{ order.full_name }}</div>
+                        <div><strong>Phone:</strong> {{ order.phone }}</div>
+                        <div><strong>Email:</strong> {{ order.email }}</div>
+                        <div><strong>Location:</strong> {{ order.street_address }}, {{ order.town }}, {{ order.county }}</div>
+                        <div><strong>Shipping:</strong> {{ order.get_shipping_method_display }}</div>
+                    </div>
+
+                    <h3>Payment Breakdown</h3>
+                    <div class="cps-summary-row">
+                        <span>Subtotal</span>
+                        <span>KSh {{ order.subtotal }}</span>
+                    </div>
+
+                    {% if order.discount_amount > 0 %}
+                        <div class="cps-summary-row" style="color: #16a34a; font-weight: 700;">
+                            <span>Discount</span>
+                            <span>- KSh {{ order.discount_amount }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="cps-summary-row">
+                        <span>Shipping Fee</span>
+                        <span>KSh {{ order.shipping_cost }}</span>
+                    </div>
+
+                    <div class="cps-summary-row total">
+                        <span>Total Paid / Due</span>
+                        <span>KSh {{ order.total }}</span>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 14px; background: #f8fafc; border-radius: 8px; font-size: 0.82rem; color: #475569;">
+                        <strong>Need Help?</strong><br>
+                        Call our Nairobi support desk: <strong>{{ settings.phone }}</strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- STK Push & Live Polling Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const triggerBtn = document.getElementById("trigger-stk-btn");
+    const phoneInput = document.getElementById("stk-phone-input");
+    const statusAlert = document.getElementById("stk-status-alert");
+    const orderNumber = "{{ order.order_number }}";
+
+    if (triggerBtn) {
+        triggerBtn.addEventListener("click", function() {
+            const phone = phoneInput.value.trim();
+            if (!phone) {
+                alert("Please enter your M-Pesa phone number");
+                return;
+            }
+
+            triggerBtn.disabled = true;
+            triggerBtn.textContent = "Initiating STK Push...";
+            statusAlert.style.display = "block";
+            statusAlert.style.background = "#eff6ff";
+            statusAlert.style.color = "#1e40af";
+            statusAlert.textContent = "Connecting to Safaricom Daraja gateway...";
+
+            const formData = new FormData();
+            formData.append("phone", phone);
+            formData.append("csrfmiddlewaretoken", "{{ csrf_token }}");
+
+            fetch(`/mpesa/stk/${orderNumber}/`, {
+                method: "POST",
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                triggerBtn.disabled = false;
+                triggerBtn.textContent = "Resend STK Push";
+
+                if (data.success) {
+                    statusAlert.style.background = "#ecfdf5";
+                    statusAlert.style.color = "#065f46";
+                    statusAlert.textContent = "STK prompt sent! Please enter your M-Pesa PIN on your phone now.";
+                    startStatusPolling();
+                } else {
+                    statusAlert.style.background = "#fffbeb";
+                    statusAlert.style.color = "#92400e";
+                    statusAlert.textContent = data.message || "Failed to trigger STK push. You may pay manually via Paybill.";
+                }
+            })
+            .catch(err => {
+                triggerBtn.disabled = false;
+                triggerBtn.textContent = "Retry STK Push";
+                statusAlert.style.background = "#fef2f2";
+                statusAlert.style.color = "#991b1b";
+                statusAlert.textContent = "Network error connecting to payment gateway.";
+            });
+        });
+    }
+
+    // Polling function
+    function startStatusPolling() {
+        const poller = setInterval(() => {
+            fetch(`/mpesa/status/${orderNumber}/`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.payment_status === "paid" || data.status === "SUCCESS") {
+                        clearInterval(poller);
+                        location.reload();
+                    }
+                })
+                .catch(() => {});
+        }, 4000);
+
+        // Stop polling after 2 minutes
+        setTimeout(() => clearInterval(poller), 120000);
+    }
+});
+</script>
+{% endblock %}

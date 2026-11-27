@@ -1,0 +1,127 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block page_title %}Dashboard & Sales Analytics{% endblock %}
+
+{% block admin_content %}
+<!-- Metrics 4-Cards Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 28px;">
+    
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.82rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Paid Sales</span>
+            <span style="font-size: 1.5rem;">💰</span>
+        </div>
+        <h3 style="font-size: 1.8rem; font-weight: 800; color: var(--cps-black);">KSh {{ total_sales }}</h3>
+        <span style="font-size: 0.78rem; color: #16a34a; font-weight: 600;">Verified settled revenue</span>
+    </div>
+
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.82rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Orders</span>
+            <span style="font-size: 1.5rem;">📦</span>
+        </div>
+        <h3 style="font-size: 1.8rem; font-weight: 800; color: var(--cps-black);">{{ total_orders }}</h3>
+        <span style="font-size: 0.78rem; color: #2563eb; font-weight: 600;">{{ pending_orders }} pending • {{ processing_orders }} in processing</span>
+    </div>
+
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.82rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Registered Customers</span>
+            <span style="font-size: 1.5rem;">👥</span>
+        </div>
+        <h3 style="font-size: 1.8rem; font-weight: 800; color: var(--cps-black);">{{ total_customers }}</h3>
+        <span style="font-size: 0.78rem; color: #64748b; font-weight: 600;">Active marketplace accounts</span>
+    </div>
+
+    <div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.82rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Products Listed</span>
+            <span style="font-size: 1.5rem;">🏷️</span>
+        </div>
+        <h3 style="font-size: 1.8rem; font-weight: 800; color: var(--cps-black);">{{ total_products }}</h3>
+        <span style="font-size: 0.78rem; color: {% if low_stock_products %}#dc2626{% else %}#16a34a{% endif %}; font-weight: 600;">
+            {{ low_stock_products.count }} low stock alert{% if low_stock_products.count != 1 %}s{% endif %}
+        </span>
+    </div>
+
+</div>
+
+<!-- Low Stock Alerts -->
+{% if low_stock_products %}
+    <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-md); padding: 18px 22px; margin-bottom: 28px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong style="color: #92400e; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                ⚠️ Low Stock Alert (Needs Restocking)
+            </strong>
+            <a href="{% url 'admin_inventory' %}" style="color: #b45309; font-weight: 700; font-size: 0.85rem;">Manage Inventory →</a>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            {% for prod in low_stock_products %}
+                <span style="background: white; border: 1px solid #fef3c7; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; color: #78350f;">
+                    {{ prod.name }} (Stock: <strong style="color: #dc2626;">{{ prod.stock }}</strong>)
+                </span>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- Recent Orders Table -->
+<div style="background: white; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: #0f172a;">
+            Recent Marketplace Orders
+        </h3>
+        <a href="{% url 'admin_orders' %}" style="color: var(--cps-red); font-weight: 700; font-size: 0.88rem;">
+            View All Orders →
+        </a>
+    </div>
+
+    {% if recent_orders %}
+        <div style="overflow-x: auto;">
+            <table class="cps-cart-table">
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Total</th>
+                        <th>Payment Status</th>
+                        <th>Order Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td><strong style="color: #0f172a;">#{{ order.order_number }}</strong></td>
+                            <td>{{ order.full_name }}</td>
+                            <td>{{ order.phone }}</td>
+                            <td>{{ order.town }}, {{ order.county }}</td>
+                            <td><strong style="color: var(--cps-red);">KSh {{ order.total }}</strong></td>
+                            <td>
+                                <span class="cps-badge {% if order.payment_status == 'paid' %}cps-badge-green{% elif order.payment_status == 'failed' %}cps-badge-red{% else %}cps-badge-gold{% endif %}">
+                                    {{ order.get_payment_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="cps-badge {% if order.order_status == 'delivered' %}cps-badge-green{% elif order.order_status == 'cancelled' %}cps-badge-red{% else %}cps-badge-gold{% endif %}">
+                                    {{ order.get_order_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_order_detail' order.order_number %}" style="font-weight: 700; color: var(--cps-red); font-size: 0.85rem;">
+                                    Manage →
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: #64748b; padding: 20px 0;">No orders placed yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
